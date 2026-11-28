@@ -1,7 +1,6 @@
-const app = document.getElementById('app');
-if (app) {
-  const h1 = document.createElement('h1');
-  h1.dataset.test = 'placeholder';
-  h1.textContent = 'Inferno: The Seven Sins';
-  app.append(h1);
-}
+import './styles/layers.css';
+import { STOPS } from './config/layers.ts';
+import { validateStops } from './config/validate.ts';
+import { render } from './ui/render.ts';
+
+render(validateStops(STOPS));

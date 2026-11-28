@@ -1,0 +1,196 @@
+/* Static layout for the Gate, the seven layers and the footer.
+   Each section reads its own palette from the inline --s-* tokens. */
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  background: #0b0a0a;
+  color: #efe6dc;
+  font-family: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
+}
+
+.gate,
+.layer {
+  background: var(--s-bg);
+  color: var(--s-ink);
+  font-weight: var(--s-v-body-weight);
+  font-style: var(--s-v-body-style);
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.5;
+}
+
+.gate {
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 12svh 1.5rem 8svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+}
+
+.layer__stage {
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 10svh 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layer__frame {
+  width: 100%;
+  max-width: 44rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.gate__title,
+.layer__title {
+  margin: 0;
+  font-family: var(--s-v-display-family);
+  font-weight: var(--s-v-display-weight);
+  letter-spacing: var(--s-v-display-tracking);
+  text-transform: var(--s-v-display-case);
+  font-style: var(--s-v-display-style);
+  line-height: 1.05;
+  color: var(--s-ink);
+}
+
+.gate__title {
+  font-size: clamp(3rem, 10vw, 9rem);
+}
+
+.layer__title {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+}
+
+.gate__subtitle,
+.layer__kicker {
+  margin: 0 0 0.75rem;
+  color: var(--s-ink-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.9em;
+}
+
+.gate__subtitle {
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0.08em;
+}
+
+.layer__reading {
+  margin: 1rem 0 0;
+  color: var(--s-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.gate__epigraph,
+.layer__epigraph {
+  margin: 1.5rem 0 0;
+  padding: 0 0 0 1.25rem;
+  border-left: 2px solid var(--s-accent);
+  color: var(--s-ink);
+  font-style: italic;
+}
+
+.gate__epigraph {
+  border-left: 0;
+  padding: 0;
+  max-width: 36rem;
+}
+
+.gate__epigraph p,
+.layer__epigraph p {
+  margin: 0;
+}
+
+.gate__epigraph cite,
+.layer__epigraph cite {
+  color: var(--s-ink-muted);
+  font-size: 0.85em;
+}
+
+.gate__body,
+.layer__body {
+  margin: 1.5rem 0 0;
+  max-width: 36rem;
+}
+
+.layer__hint {
+  margin: 0;
+  color: var(--s-ink-muted);
+  font-size: 0.9em;
+  max-width: 36rem;
+}
+
+.layer__showcase:empty {
+  display: none;
+}
+
+.gate .layer__hint {
+  margin-top: 2rem;
+}
+
+.gate__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: 2rem;
+  padding: 0.75rem 2rem;
+  color: var(--s-ink);
+  text-decoration: none;
+  border: 1px solid var(--s-accent);
+  border-radius: 2px;
+  background: var(--s-surface);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.gate__cue {
+  margin-top: 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--s-ink-muted);
+  font-size: 0.85em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.gate__cue-line {
+  width: 1px;
+  height: 3rem;
+  background: var(--s-accent);
+}
+
+.gate__return {
+  margin: 2rem 0 0;
+  font-style: italic;
+  color: var(--s-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--s-accent, #e25822);
+  outline-offset: 3px;
+}
+
+.site-footer {
+  padding: 3rem 1.5rem;
+  background: #050404;
+  color: #a39890;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
