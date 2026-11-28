@@ -1,0 +1,26 @@
+/* Non-color tokens. Colors and voices come from core/theme.ts. */
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 5rem;
+
+  --z-base: 0;
+  --z-atmosphere: 1;
+  --z-layers: 10;
+  --z-hud: 100;
+  --z-menu: 200;
+  --z-skip: 300;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+
+  --font-display: 'Cinzel Variable', 'Cinzel', Georgia, serif;
+  --font-body: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+}

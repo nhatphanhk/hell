@@ -1,0 +1,30 @@
+/* Heading and body text use the section's voice tokens (--s-v-*); the root
+   --v-* tokens apply outside any section. */
+body {
+  font-family: var(--font-body);
+  font-weight: var(--v-body-weight, 400);
+  font-style: var(--v-body-style, normal);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--s-v-display-family, var(--v-display-family, var(--font-display)));
+  font-weight: var(--s-v-display-weight, var(--v-display-weight, 700));
+  letter-spacing: var(--s-v-display-tracking, var(--v-display-tracking, 0.1em));
+  text-transform: var(--s-v-display-case, var(--v-display-case, none));
+  font-style: var(--s-v-display-style, var(--v-display-style, normal));
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+main {
+  font-family: var(--font-body);
+}
+
+code,
+kbd,
+.mono {
+  font-family: var(--font-mono);
+}
