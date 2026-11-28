@@ -37,7 +37,7 @@ How to use this plan:
   - Budget: 75m.
   - _Requirements: 1.1, 2.4, 4.1, 4.2, 4.3, 6.1, 16.1, 16.4, 16.5_
 
-- [ ] 3. Design tokens, theming, typography and motion mode
+- [x] 3. Design tokens, theming, typography and motion mode
   - Objective: every stop looks and reads like itself, the page theme follows the active stop, and the motion mode exists.
   - Guidance: extend `src/core/theme.ts` to all of §7.6 (root application, `CSS.registerProperty` for color tokens, 1.2 s transition, `setMotion`); `src/core/motion.ts` (§7.1); `src/core/active-stop.ts` (§3.4, §7.4). Styles: `src/styles/fonts.css` (latin-only `@font-face` from the Fontsource `files/` folders, `font-display: swap`, §16), `tokens.css` (spacing, z-index layers, easings), `base.css` (reset, body uses root tokens, focus ring §7.6, `.visually-hidden`, skip-link style, no `cursor: none`), `typography.css` (heading and body use `--s-v-*` voice tokens). Wire into `main.ts`: create motion and theme, apply the theme on active-stop change.
   - Tests: `src/core/theme.test.ts` (tokens for each stop match the config; reduced motion disables the transition); `src/core/motion.test.ts` (`resolveMotion` truth table; override wins; OS change applies without override); `tests/e2e/theme.spec.ts` (scrolling to each stop sets the root `--c-bg` to that stop's `bg` after the transition; `data-motion` follows `emulateMedia`; fonts load from the same origin only; headings use the configured family and weight).
