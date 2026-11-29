@@ -1,0 +1,97 @@
+.lust {
+  position: relative;
+  width: min(60rem, 92vw);
+  min-height: 22rem;
+  margin-inline: auto;
+  display: grid;
+  align-items: center;
+}
+
+.aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aura__ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(247 168 196 / 0.38) 0%, rgb(192 20 60 / 0.22) 45%, transparent 70%);
+  will-change: transform;
+}
+
+.panes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.pane {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  padding: 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  color: var(--s-ink, #fbe9ee);
+  text-align: center;
+  font-family: var(--s-v-display-family);
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  background:
+    linear-gradient(rgb(42 7 21 / 0.62), rgb(42 7 21 / 0.62)) padding-box,
+    linear-gradient(135deg, #f7a8c4, #c0143c 60%, #f7a8c4) border-box;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.45);
+  will-change: transform, border-radius;
+}
+
+.pane:focus-visible {
+  outline: 2px solid var(--s-accent, #f7a8c4);
+  outline-offset: 6px;
+}
+
+/* shortcut: layered gradients stand in for the blur; upgrade never, this is the fallback. */
+.lust--flat .pane {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background:
+    linear-gradient(160deg, rgb(70 12 36 / 0.92), rgb(42 7 21 / 0.96)) padding-box,
+    linear-gradient(135deg, #f7a8c4, #c0143c 60%, #f7a8c4) border-box;
+}
+
+@media (max-width: 599px) {
+  .lust {
+    min-height: 0;
+  }
+
+  .panes {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .pane {
+    min-height: 6rem;
+  }
+}
+
+.lust--still .aura__ring {
+  left: 50%;
+  top: 50%;
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+}
+
+[data-motion='reduced'] .aura__ring,
+[data-motion='reduced'] .pane {
+  will-change: auto;
+}

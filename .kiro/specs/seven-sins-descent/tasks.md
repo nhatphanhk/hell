@@ -131,7 +131,7 @@ keyboard, reduced motion, and an `axeScan` of its stop in both motion modes.
   - Budget: 75m.
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 15.5, 16.5, 17.3_
 
-- [ ] 11. Lust: aura and glass
+- [x] 11. Lust: aura and glass
   - Objective: Layer 3's trailing 3-ring aura and morphing, bending glass panes, per §11.3.
   - Guidance: frame-rate-independent ring trails; pane morph timelines; bend within 200 px up to 24 px; tap and focus targets; idle orbit after 3 s; `lust--flat` fallback without `backdrop-filter` or on low-power devices; `glass` cue at most once per 600 ms; reduced-motion variant.
   - Tests: `lust.math.test.ts` (`followFactor` half steps equal a full step; `bendOffset` is 0 beyond 200 px, at most 24 px and monotonic; `orbit` radius and period); `lust.e2e.ts` (after a mouse move, ring 0 is closer to the pointer than ring 2; a pane 50 px from the pointer bends between 0 and 24 px; focusing a pane moves the aura target; forcing `CSS.supports` false in an init script applies `lust--flat`; reduced motion keeps the aura centered and the panes still; axe clean).
