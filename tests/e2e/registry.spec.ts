@@ -35,11 +35,18 @@ test.describe('layer registry', () => {
   });
 
   test('the sigil turns in full motion and holds still in reduced motion', async ({ page }) => {
-    await gotoStop(page, 'greed');
+    // Depends only on ?break=<id>, so it stays valid once every layer has a module.
+    const open = async (motion: 'no-preference' | 'reduce'): Promise<void> => {
+      await page.emulateMedia({ reducedMotion: motion });
+      await page.goto('/?debug=test&break=greed#greed');
+      await page.waitForFunction(() => !!window.__inferno);
+      await page.evaluate(() => window.__inferno!.ready);
+    };
     const name = (): Promise<string> =>
       page.locator('#greed .sigil__svg').evaluate((el) => getComputedStyle(el).animationName);
+    await open('no-preference');
     expect(await name()).toBe('sigil-turn');
-    await gotoStop(page, 'greed', { motion: 'reduced' });
+    await open('reduce');
     expect(await name()).toBe('none');
   });
 });

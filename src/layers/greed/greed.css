@@ -1,0 +1,78 @@
+.greed {
+  --greed-glow: 0;
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+}
+
+.greed__stack {
+  position: relative;
+  width: 5rem;
+  height: 4.5rem;
+}
+
+.greed__coin {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--i) * 0.55rem);
+  width: 4rem;
+  height: 1.1rem;
+  margin-left: -2rem;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe08a, #ffb627 55%, #a8700a);
+  box-shadow: 0 2px 0 #6b4605, 0 0 8px rgb(255 182 39 / 0.5);
+}
+
+.greed__coin[hidden] {
+  display: none;
+}
+
+.magnet-wrap {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.magnet {
+  display: grid;
+  place-items: center;
+  width: 9rem;
+  height: 9rem;
+  border: 0.35rem solid #ffd978;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #1a1000;
+  font-family: var(--s-v-display-family);
+  font-weight: var(--s-v-display-weight);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: radial-gradient(circle at 35% 30%, #fff1c1, #ffb627 60%, #b97a0b);
+  box-shadow:
+    0 0 calc(12px + 48px * var(--greed-glow)) calc(2px + 10px * var(--greed-glow)) rgb(255 182 39 / calc(0.25 + 0.6 * var(--greed-glow))),
+    inset 0 -6px 12px rgb(120 70 0 / 0.5);
+  will-change: transform;
+}
+
+.magnet__label {
+  display: block;
+  padding: 0 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.magnet:focus-visible {
+  outline: 2px solid var(--s-accent-alt, #ffd978);
+  outline-offset: 6px;
+}
+
+.hoard {
+  margin: 0;
+  font-family: var(--s-v-display-family);
+  font-size: 1.25rem;
+  color: var(--s-accent, #ffb627);
+}
+
+[data-motion='reduced'] .magnet {
+  will-change: auto;
+}
