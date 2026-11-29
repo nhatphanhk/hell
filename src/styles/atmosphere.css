@@ -1,0 +1,43 @@
+/* The shared WebGL air and its CSS fallback sit behind the page (design 12.1, 17). */
+.atmosphere,
+.atmosphere-fallback {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-atmosphere);
+  pointer-events: none;
+}
+
+.atmosphere[hidden],
+.atmosphere-fallback[hidden] {
+  display: none; /* base.css sets canvas to display: block, which would beat [hidden] */
+}
+
+/* Content goes above the air. Sections are transparent, so the air shows through. */
+main {
+  position: relative;
+  z-index: var(--z-layers);
+}
+
+/* Layered radial gradients from the theme tokens; they glide with the 1.2 s token transition. */
+.atmosphere-fallback {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 108%, color-mix(in srgb, var(--c-accent) 38%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 15% 0%, var(--c-surface), transparent 75%),
+    radial-gradient(ellipse 60% 50% at 90% 40%, color-mix(in srgb, var(--c-surface) 70%, transparent), transparent 80%),
+    var(--c-bg-deep);
+}
+
+/* ?debug=fps */
+.fps-overlay {
+  position: fixed;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  z-index: var(--z-skip);
+  padding: 0.25rem 0.5rem;
+  font: 12px/1.3 ui-monospace, monospace;
+  color: #fff;
+  background: rgb(0 0 0 / 0.7);
+  pointer-events: none;
+}
