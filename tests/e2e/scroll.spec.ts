@@ -46,9 +46,13 @@ test.describe('full motion', () => {
 
     await setProgress(0.01);
     await expect.poll(() => opacity(page, header)).toBeLessThan(0.15);
+    // Both bounds in one poll: a separate read can still see the previous frame's value.
+    const midEntry = async () => {
+      const o = await opacity(page, header);
+      return o > 0.35 && o < 0.65;
+    };
     await setProgress(0.1);
-    await expect.poll(() => opacity(page, header)).toBeGreaterThan(0.35);
-    expect(await opacity(page, header)).toBeLessThan(0.65);
+    await expect.poll(midEntry).toBe(true);
     await setProgress(0.5);
     await expect.poll(() => opacity(page, header)).toBe(1);
     await setProgress(0.95);
@@ -56,8 +60,7 @@ test.describe('full motion', () => {
     await setProgress(0.5);
     await expect.poll(() => opacity(page, header)).toBe(1);
     await setProgress(0.1);
-    await expect.poll(() => opacity(page, header)).toBeGreaterThan(0.35);
-    expect(await opacity(page, header)).toBeLessThan(0.65);
+    await expect.poll(midEntry).toBe(true);
     await expect(page.locator('#greed')).toHaveAttribute('data-stage', 'entry');
   });
 

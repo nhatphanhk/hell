@@ -1,0 +1,317 @@
+/* The fixed depth HUD (design 10.2): readout, layer navigation and controls.
+   Colors come from the root tokens, so the HUD follows the active stop. */
+.hud {
+  --hud-glass: var(--c-bg-deep);
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-hud);
+  pointer-events: none;
+  font-family: var(--font-body);
+  font-style: normal;
+  color: var(--c-ink);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .hud {
+    --hud-glass: color-mix(in srgb, var(--c-bg-deep) 72%, transparent);
+  }
+}
+
+.hud a,
+.hud button {
+  pointer-events: auto;
+}
+
+.hud__readout,
+.hud__motion,
+.hud__menu {
+  background: var(--hud-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hud__readout {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  min-width: 11rem;
+  padding: var(--space-3) var(--space-4);
+  border-left: 2px solid var(--c-accent);
+}
+
+.hud__readout p {
+  margin: 0;
+}
+
+.hud__name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.hud__latin {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--c-ink-muted);
+}
+
+.hud__depth,
+.hud__temp {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.hud__temp {
+  font-size: 1rem;
+  color: var(--c-ink-muted);
+}
+
+.hud__thermo {
+  margin-top: var(--space-2);
+  height: 4px;
+  background: color-mix(in srgb, var(--c-ink-muted) 30%, transparent);
+}
+
+.hud__thermo span {
+  display: block;
+  height: 100%;
+  background: var(--c-accent);
+  transform-origin: left;
+  transform: scaleX(var(--thermo, 0));
+}
+
+/* Controls */
+.hud__controls {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+}
+
+.hud__motion,
+.hud__menu {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--c-ink-muted);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+.hud__motion[aria-pressed='true'] {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+
+/* Layer navigation */
+.hud__nav ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hud__nav li {
+  margin: 0;
+}
+
+.hud__nav a {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--c-ink);
+  text-decoration: none;
+  font-size: 1rem;
+}
+
+.hud__stop-depth {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--c-ink-muted);
+  margin-left: var(--space-2);
+}
+
+.hud__nav a[aria-current='location'] {
+  color: var(--c-accent);
+}
+
+.hud__marker {
+  display: none;
+}
+
+/* Rail: 600 px and up */
+@media (min-width: 600px) {
+  .hud__menu {
+    display: none;
+  }
+
+  .hud__nav {
+    position: absolute;
+    top: 12svh;
+    bottom: 12svh;
+    right: var(--space-3);
+    width: 0;
+  }
+
+  /* The line the ticks sit on. */
+  .hud__nav::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 21px;
+    width: 1px;
+    background: var(--c-ink-muted);
+    opacity: 0.6;
+  }
+
+  .hud__nav li {
+    position: absolute;
+    right: 0;
+    top: calc(var(--pos) * 100%);
+    transform: translateY(-50%);
+  }
+
+  /* Each stop is a 44 px tick target; its label shows on hover, focus and for the active stop. */
+  .hud__nav li a {
+    justify-content: flex-end;
+    gap: var(--space-2);
+    white-space: nowrap;
+  }
+
+  .hud__nav li a::after {
+    content: '';
+    flex: none;
+    width: 44px;
+    height: 2px;
+    margin-right: -22px;
+    background: linear-gradient(to left, transparent 0 16px, var(--c-ink-muted) 16px 28px, transparent 28px);
+  }
+
+  .hud__nav li a[aria-current='location']::after {
+    background: linear-gradient(to left, transparent 0 10px, var(--c-accent) 10px 34px, transparent 34px);
+  }
+
+  /* Hidden labels stay in the accessibility tree, so every link keeps its name. */
+  .hud__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    padding: var(--space-1) var(--space-2);
+    background: var(--hud-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .hud__nav li a:hover .hud__label,
+  .hud__nav li a:focus-visible .hud__label,
+  .hud__nav li a[aria-current='location'] .hud__label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .hud__marker {
+    display: block;
+    position: absolute;
+    right: 17px;
+    top: calc(var(--marker, 0) * 100%);
+    width: 9px;
+    height: 9px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--c-accent);
+    box-shadow: 0 0 10px var(--c-accent);
+    pointer-events: none;
+  }
+}
+
+/* Top bar and menu: below 600 px */
+@media (max-width: 599.98px) {
+  .hud__readout {
+    top: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    column-gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-2) 6.5rem var(--space-2) var(--space-3);
+    border-left: 0;
+    border-bottom: 1px solid var(--c-accent);
+  }
+
+  .hud__name {
+    grid-column: 1 / -1;
+  }
+
+  .hud__depth,
+  .hud__temp {
+    font-size: 1rem;
+  }
+
+  .hud__thermo {
+    grid-column: 1 / -1;
+  }
+
+  .hud__nav {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .hud__menu {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    z-index: 2; /* stays above its open panel */
+    pointer-events: auto;
+  }
+
+  .hud__nav ol {
+    display: none;
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    left: 0;
+    padding: 4.5rem var(--space-3) var(--space-3);
+    background: var(--c-bg-deep);
+    pointer-events: auto;
+  }
+
+  .hud__menu[aria-expanded='true'] ~ ol {
+    display: block;
+  }
+
+  .hud__label {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .hud__controls {
+    left: auto;
+    right: var(--space-3);
+    bottom: var(--space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud__nav a {
+    transition: none;
+  }
+}

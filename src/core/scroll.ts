@@ -54,6 +54,8 @@ export function createScroll({ stops, motion, ticker, build }: ScrollOptions): S
     // Resize is handled below so the active stop survives it.
     autoRefreshEvents: 'visibilitychange,DOMContentLoaded,load',
   });
+  // Pins change the page height; Lenis would otherwise clamp jumps to its stale limit for 250 ms.
+  ScrollTrigger.addEventListener('refresh', () => lenis?.resize());
 
   const sectionTop = (id: StopId): number => {
     const el = document.getElementById(id);

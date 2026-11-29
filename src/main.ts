@@ -3,6 +3,7 @@ import './styles/tokens.css';
 import './styles/layers.css';
 import './styles/base.css';
 import './styles/typography.css';
+import './styles/hud.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -16,6 +17,7 @@ import { createScroll } from './core/scroll.ts';
 import { createTheme } from './core/theme.ts';
 import { createTicker } from './core/ticker.ts';
 import { buildLayerShells } from './ui/layer-shell.ts';
+import { createHud } from './ui/hud.ts';
 import { render } from './ui/render.ts';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -24,15 +26,16 @@ const stops = validateStops(STOPS);
 const flags = parseFlags(location.search);
 const motion = createMotion();
 const theme = createTheme(stops[0]!, motion.mode());
-render(stops);
+const descent = document.querySelector('main') as HTMLElement;
+render(stops, descent);
 const ticker = createTicker();
 createPointer(ticker);
-const scroll = createScroll({ stops, motion, ticker, build: buildLayerShells });
+// Sections are looked up inside main: the HUD's links also carry data-stop.
+const scroll = createScroll({ stops, motion, ticker, build: (s) => buildLayerShells(s, descent) });
 motion.onChange((mode) => {
   theme.setMotion(mode);
   scroll.rebuild();
 });
-const active = createActiveStop(stops, ({ to }) => theme.apply(to));
 
 const nextFrames = (n: number): Promise<void> =>
   new Promise((resolve) => {
@@ -49,6 +52,12 @@ const ready = (async (): Promise<void> => {
   await nextFrames(2);
 })();
 
+const hud = createHud({ stops, scroll, motion, ticker, ready });
+const active = createActiveStop(stops, ({ from, to }) => {
+  theme.apply(to);
+  hud.setActive(to, from);
+}, descent);
+
 if (flags.test) {
   exposeTestApi({
     ready,
@@ -59,5 +68,6 @@ if (flags.test) {
     activeStop: () => active.current()?.id ?? stops[0]!.id,
     readingPoint: scroll.readingPoint,
     motion: motion.mode,
+    hud: hud.read,
   });
 }
