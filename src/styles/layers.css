@@ -43,6 +43,13 @@ body {
   justify-content: center;
 }
 
+/* Full motion pins the stage, so it is exactly one viewport tall (design 8.2, 15). */
+[data-motion='full'] .layer__stage {
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+}
+
 .layer__frame {
   width: 100%;
   max-width: 44rem;
