@@ -1,3 +1,4 @@
+import type { AudioEngine } from '../audio/engine.ts';
 import type { StopConfig } from '../config/schema.ts';
 import { damp, formatDepth, formatTemp, interpolate } from '../core/depth.ts';
 import type { Motion } from '../core/motion.ts';
@@ -11,6 +12,8 @@ export interface HudOptions {
   ticker: Ticker;
   /** The hash is read and written only after this resolves. */
   ready: Promise<void>;
+  /** The audio engine, seen through the Sound toggle only. */
+  sound: Pick<AudioEngine, 'supported' | 'enable' | 'disable'>;
 }
 
 export interface Hud {
@@ -43,7 +46,7 @@ function announcement(stop: StopConfig): string {
 }
 
 /** The skip link, the HUD, the layer navigation and the motion toggle (design 10.2). */
-export function createHud({ stops, scroll, motion, ticker, ready }: HudOptions): Hud {
+export function createHud({ stops, scroll, motion, ticker, ready, sound }: HudOptions): Hud {
   const first = stops[0] as StopConfig;
   const last = stops[stops.length - 1] as StopConfig;
   const dMax = last.depth;
@@ -108,7 +111,16 @@ export function createHud({ stops, scroll, motion, ticker, ready }: HudOptions):
   toggle.dataset.test = 'motion-toggle';
   toggle.setAttribute('aria-pressed', String(motion.mode() === 'reduced'));
   const controls = el('div', 'hud__controls');
-  controls.append(toggle);
+  // Sound is never stored: every visit starts off (criterion 14.1).
+  const soundToggle = el('button', 'hud__motion hud__sound', 'Sound');
+  soundToggle.type = 'button';
+  soundToggle.dataset.test = 'sound-toggle';
+  soundToggle.setAttribute('aria-pressed', 'false');
+  if (!sound.supported) {
+    soundToggle.disabled = true;
+    soundToggle.textContent = 'Sound unavailable';
+  }
+  controls.append(toggle, soundToggle);
 
   const announcer = el('p', 'visually-hidden');
   announcer.setAttribute('aria-live', 'polite');
@@ -141,6 +153,19 @@ export function createHud({ stops, scroll, motion, ticker, ready }: HudOptions):
     announcer.textContent = '';
     announcer.textContent = message;
   };
+
+  soundToggle.addEventListener('click', () => {
+    if (soundToggle.getAttribute('aria-pressed') === 'true') {
+      sound.disable();
+      soundToggle.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    // `enable` creates the AudioContext synchronously, inside this click.
+    void sound.enable().then((result) => {
+      soundToggle.setAttribute('aria-pressed', String(result === 'on'));
+      if (result === 'failed') announce('Sound could not start');
+    });
+  });
 
   // The displayed values ease toward the interpolated targets.
   const [tMin, tMax] = [first.temperature, last.temperature];

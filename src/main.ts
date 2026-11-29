@@ -16,6 +16,7 @@ import { exposeTestApi, parseFlags, showFpsOverlay } from './core/debug.ts';
 import { createAtmosphere } from './gfx/atmosphere.ts';
 import { createParticles } from './gfx/particles.ts';
 import { createCueBus } from './audio/bus.ts';
+import { createAudioEngine } from './audio/engine.ts';
 import { createRegistry } from './layers/registry.ts';
 import { createMotion } from './core/motion.ts';
 import { createPointer } from './core/pointer.ts';
@@ -66,8 +67,16 @@ const ready = (async (): Promise<void> => {
   await nextFrames(2);
 })();
 
-const hud = createHud({ stops, scroll, motion, ticker, ready });
+const engine = createAudioEngine({ stops });
 const bus = createCueBus();
+bus.setSink(engine.cue);
+const hud = createHud({ stops, scroll, motion, ticker, ready, sound: engine });
+// The Gate's own cues: the Descend link and the climb back (design 13).
+const climb = (): Promise<void> => {
+  bus.cue('ascend');
+  return gate.ascend();
+};
+descent.querySelector('.gate__cta')?.addEventListener('click', () => bus.cue('descend'));
 const registry = createRegistry({
   stops,
   root: descent,
@@ -78,13 +87,14 @@ const registry = createRegistry({
   particles,
   bus,
   scroll,
-  gate,
+  gate: { ascend: climb },
   announce: hud.announce,
   breakId: flags.breakId,
 });
 motion.onChange(() => registry.remountAll());
 const active = createActiveStop(stops, ({ from, to }) => {
   registry.setActive({ from, to });
+  engine.setStop(to);
   theme.apply(to);
   hud.setActive(to, from);
   atmosphere.setStop(to);
@@ -104,6 +114,7 @@ if (flags.test) {
     hud: hud.read,
     atmosphere: atmosphere.stats,
     particles: particles.stats,
-    ascend: gate.ascend,
+    ascend: climb,
+    measureAudioPeak: engine.measureAudioPeak,
   });
 }
