@@ -89,7 +89,7 @@ How to use this plan:
   - Budget: 90m.
   - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 18.6_
 
-- [ ] 8. Layer contract, registry and cue bus
+- [x] 8. Layer contract, registry and cue bus
   - Objective: the plug-in point for the seven showcases, with fault isolation, so Phase 3 and 4 tasks touch only their own folders.
   - Guidance: `src/layers/types.ts` exactly as §6.1. `src/layers/registry.ts` per §6.3 (glob discovery, mounting, `enter`/`leave` on active-stop change, `update` for the active stop and its neighbors from the ticker, `try/catch` isolation, `?break=<id>`, `remountAll` on motion change). It builds each `LayerContext` from the real services: pointer, motion, device, `atmosphere.pulse`, `particles.burst`, the cue bus, `ticker.setScale`, `scroll.scrollToStop`, `gate.ascend`, the HUD announcer, a per-layer seeded rng, and `gsap.context`. `src/layers/fallback.ts` and `fallback.css` per §6.4. `src/audio/bus.ts` per §13 (cues dropped until a sink attaches). Wire into `main.ts`.
   - Tests: `src/layers/registry.test.ts` (happy-dom: a fake module is mounted and receives `enter`/`leave`; only the active stop and its neighbors get `update`; a throwing module is replaced by the fallback and the others keep updating; a module whose id does not match its folder counts as missing); `tests/e2e/registry.spec.ts` (every layer slot has `data-module-state` of `mounted` or `fallback` and shows either `[data-layer-module="<id>"]` or the sigil; `?break=pride` shows the sigil in Pride while Greed's slot is unchanged and the page still scrolls).
