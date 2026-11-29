@@ -166,7 +166,7 @@ These tasks join the same pool as Phase 3. Only Task 16 may edit `src/main.ts`,
   - Budget: 75m.
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 15.5, 16.5, 17.3_
 
-- [ ] 14. Wrath: strike and fracture
+- [x] 14. Wrath: strike and fracture
   - Objective: Layer 6's heat distortion, micro screen-shake and cooling fractures, safely rate-limited, per §11.6.
   - Guidance: heat-haze filter on the section heading; strikes from click, tap and the Strike button; shake only `ctx.frame` (≤ 300 ms, ≤ 8 px); fracture paths with draw, cooling and fade (2.6 s); at most 3 strikes per second and 8 fractures; local `atmosphere.pulse(0.12)`; ember bursts and `strike` cue; reduced-motion variant.
   - Tests: `wrath.math.test.ts` (rate limiter; fracture bounds and counts; shake amplitude and duration); `wrath.e2e.ts` (one click adds one `[data-test="fracture"]` that is gone after 3 s; 10 clicks within 1 s register 3 strikes; never more than 8 fractures; Enter on Strike strikes near the center; sampled `ctx.frame` transforms stay within 8 px and settle by 300 ms; reduced motion has no frame transform and no haze; axe clean).

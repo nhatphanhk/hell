@@ -1,0 +1,64 @@
+.wrath {
+  position: relative;
+  width: min(60rem, 92vw);
+  min-height: min(24rem, 55svh);
+  margin-inline: auto;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: pan-y;
+  background: radial-gradient(ellipse at 50% 100%, rgb(255 77 31 / 0.18), transparent 70%), var(--s-surface, #1f1a19);
+  border: 1px solid #5a2a1c;
+  border-radius: 0.5rem;
+}
+
+.fractures {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fracture__glow,
+.fracture__core {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fracture__glow {
+  stroke-width: 9;
+  opacity: 0.35;
+}
+
+.fracture__core {
+  stroke-width: 2;
+}
+
+.strike {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1.25rem;
+  width: max-content;
+  margin-inline: auto;
+  min-height: 44px;
+  padding: 0.6rem 1.8rem;
+  font-family: var(--s-v-display-family);
+  font-weight: var(--s-v-display-weight);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--s-ink, #f5e6e1);
+  cursor: pointer;
+  background: #2a1410;
+  border: 1px solid var(--s-accent, #ff4d1f);
+  border-radius: 0.4rem;
+}
+
+.strike:focus-visible {
+  outline: 2px solid var(--s-accent-alt, #ffb38a);
+  outline-offset: 3px;
+}
+
+.wrath-haze {
+  filter: url('#wrath-haze-filter');
+}
