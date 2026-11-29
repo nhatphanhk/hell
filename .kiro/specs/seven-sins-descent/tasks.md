@@ -186,7 +186,7 @@ These tasks join the same pool as Phase 3. Only Task 16 may edit `src/main.ts`,
   - Budget: 90m.
   - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 15.5, 16.5, 17.3_
 
-- [ ] 16. Procedural audio engine and Sound toggle
+- [x] 16. Procedural audio engine and Sound toggle
   - Objective: the optional, muted-by-default soundscape of §13.
   - Guidance: `src/audio/engine.ts` (lazy `AudioContext` in the toggle's click handler, the §13 graph with the limiter and the clipper ahead of the 0.126 master, drone crossfade on active-stop change, cue playback, visibility suspend and resume, unsupported state, rejected `resume()`); `src/audio/voices.ts` (drone and cue recipes, noise from `rng`), written so the same graph builder accepts an `OfflineAudioContext`; attach the engine to the cue bus in `main.ts`; add the Sound toggle to the HUD controls in `hud.ts` and `hud.css`; add `measureAudioPeak()` to `window.__inferno` (§7.8, §13). Never store the sound state.
   - Tests: `src/audio/engine.test.ts` (fake `AudioContext`: none before enable; exactly one after; every source reaches the destination only through limiter → clipper → master; clipper curve `[-1, 1]`; master gain at most 0.126; a stop change schedules 2 s ramps; cues are ignored while off; hidden suspends; visible resumes only when on; unsupported reports disabled); `tests/e2e/audio.spec.ts` (`measureAudioPeak()` returns at most 0.126 for the worst case; zero `AudioContext` instances after loading and scrolling the whole descent; the toggle creates one and sets `aria-pressed="true"`; turning it off sets `false`; after a reload it is off again; no request is for an audio file; with `AudioContext` removed by an init script the toggle is disabled and reads "Sound unavailable").
