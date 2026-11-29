@@ -5,6 +5,7 @@ import './styles/base.css';
 import './styles/typography.css';
 import './styles/hud.css';
 import './styles/atmosphere.css';
+import './styles/gate.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -13,11 +14,13 @@ import { validateStops } from './config/validate.ts';
 import { createActiveStop } from './core/active-stop.ts';
 import { exposeTestApi, parseFlags, showFpsOverlay } from './core/debug.ts';
 import { createAtmosphere } from './gfx/atmosphere.ts';
+import { createParticles } from './gfx/particles.ts';
 import { createMotion } from './core/motion.ts';
 import { createPointer } from './core/pointer.ts';
 import { createScroll } from './core/scroll.ts';
 import { createTheme } from './core/theme.ts';
 import { createTicker } from './core/ticker.ts';
+import { createGate } from './ui/gate.ts';
 import { buildLayerShells } from './ui/layer-shell.ts';
 import { createHud } from './ui/hud.ts';
 import { render } from './ui/render.ts';
@@ -35,11 +38,15 @@ const pointer = createPointer(ticker);
 // Sections are looked up inside main: the HUD's links also carry data-stop.
 const scroll = createScroll({ stops, motion, ticker, build: (s) => buildLayerShells(s, descent) });
 const atmosphere = createAtmosphere({ stops, motion, ticker, pointer, scroll, forceFallback: flags.nogl });
+const particles = createParticles({ motion, ticker, pointer, initial: stops[0]!.particles });
+const gate = createGate({ scroll, motion, root: descent });
 if (flags.fps) showFpsOverlay(ticker);
 motion.onChange((mode) => {
   theme.setMotion(mode);
   scroll.rebuild();
   atmosphere.setMotion(mode);
+  particles.setMotion(mode);
+  gate.setMotion(mode);
 });
 
 const nextFrames = (n: number): Promise<void> =>
@@ -62,6 +69,7 @@ const active = createActiveStop(stops, ({ from, to }) => {
   theme.apply(to);
   hud.setActive(to, from);
   atmosphere.setStop(to);
+  particles.setKind(to.particles);
 }, descent);
 
 if (flags.test) {
@@ -76,5 +84,7 @@ if (flags.test) {
     motion: motion.mode,
     hud: hud.read,
     atmosphere: atmosphere.stats,
+    particles: particles.stats,
+    ascend: gate.ascend,
   });
 }

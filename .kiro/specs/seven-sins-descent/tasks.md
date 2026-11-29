@@ -79,7 +79,7 @@ How to use this plan:
   - Budget: 120m.
   - _Requirements: 6.3, 15.3, 16.3, 18.3, 18.4, 18.7_
 
-- [ ] 7. Particles and the Entry Gate
+- [x] 7. Particles and the Entry Gate
   - Objective: embers and per-stop particles, and the finished Gate with its flicker-in title, CTA, scroll cue and the `ascend` path back to it.
   - Guidance: `src/core/rng.ts` (mulberry32). `src/gfx/particles.ts` creates its own canvas and implements §12.2 (pool, caps, kinds, `burst`, kind change on active stop, still field in reduced motion, time scale from the ticker). `particles.math.ts` holds `capFor(device)` and spawn timing. `src/ui/gate.ts` implements §10.1 (SplitText flicker at most 3 times per second, CTA click/Enter/Space, scroll cue below 10% of the viewport height, `ascend()` with the return line). `src/styles/gate.css`. Wire into `main.ts`, and add `particles()` stats and `ascend` to `window.__inferno` (§7.8).
   - Tests: `src/gfx/particles.math.test.ts` (caps 160 / 60, halved on low power; a burst never exceeds free slots); `src/core/rng.test.ts` (same seed, same sequence); `tests/e2e/gate.spec.ts` (Gate content from §9; clicking and pressing Enter on Begin Descent both land at Pride and focus `#pride-title`; the scroll cue hides after scrolling; reduced motion jumps instantly; the particle canvas is `aria-hidden`; `__inferno` exposes `ascend` for the Sloth task's tests).

@@ -1,0 +1,33 @@
+/* Gate behavior styles: split title, scroll cue motion and the return line (design 10.1). */
+/* No fade: a half-faded cue would fail contrast checks. */
+.gate__cue[data-visible='false'] {
+  visibility: hidden;
+}
+
+.gate__cue-line {
+  transform-origin: top;
+  animation: gate-cue-fall 2.4s ease-in-out infinite;
+}
+
+@keyframes gate-cue-fall {
+  0% { transform: scaleY(0); opacity: 0; }
+  40% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1) translateY(1rem); opacity: 0; }
+}
+
+/* Reduced motion: a static cue (criterion 1.6). */
+[data-motion='reduced'] .gate__cue-line {
+  animation: none;
+}
+
+.gate__cta {
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.gate__cta:hover {
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--s-accent) 55%, transparent);
+}
+
+.gate__return[hidden] {
+  display: none;
+}
