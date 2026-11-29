@@ -156,7 +156,7 @@ keyboard, reduced motion, and an `axeScan` of its stop in both motion modes.
 These tasks join the same pool as Phase 3. Only Task 16 may edit `src/main.ts`,
 `src/ui/hud.ts` or `src/styles/hud.css` while the pool runs.
 
-- [ ] 13. Gluttony: the feast
+- [x] 13. Gluttony: the feast
   - Objective: Layer 5's tiles that swell, displace and swallow their neighbors, per §11.5.
   - Guidance: 5 dish buttons in a fixed-width flex row; growth 1 → 4 shares over 2.5 s on hover or focus with `aria-expanded`; gulp the nearest neighbor to 0.25 share with its label faded but readable; relax over 0.8 s; vertical column with tap toggling below 600 px or on coarse pointers; crumb burst and `gulp` cue; reduced-motion variant.
   - Tests: `gluttony.math.test.ts` (`sharesAt` endpoints and monotonic; `gulpTarget` edges; `rowShares`); `gluttony.e2e.ts` (hovering a dish for 2.6 s gives it `data-share="4.00"` and its neighbor `data-gulped`, with the row width unchanged; the gulped label still has an accessible name; leaving relaxes to 1; mobile stacks vertically and toggles on tap; reduced motion applies instantly; axe clean).
