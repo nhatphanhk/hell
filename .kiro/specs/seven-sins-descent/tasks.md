@@ -121,7 +121,7 @@ keyboard, reduced motion, and an `axeScan` of its stop in both motion modes.
   - Budget: 90m.
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 15.5, 16.5, 17.3_
 
-- [ ] 10. Greed: the magnet
+- [x] 10. Greed: the magnet
   - Objective: Layer 2's magnetic CTA with escalating hoard, sparks and collapse, per §11.2.
   - Guidance: magnet pull within 160 px (button 35%, label 55%) with the elastic return; `nextGreed` levels 1–7 and the collapse on the 8th activation; sparks via `ctx.particles.burst`; `coin` and `collapse` cues; announcements via `ctx.announce`; no pull on coarse pointers; reduced-motion variant.
   - Tests: `greed.math.test.ts` (`magnetOffset` zero at and beyond 160 px and exact factors inside; `nextGreed` sequence 1…7 then 0; `hoardFor` gives 1, 3, 7, 15, 31, 63, 127); `greed.e2e.ts` (mouse 100 px from center moves the button about 35 px; 7 clicks show 127 coins and `data-level="7"`, the 8th shows 0; Enter and Space each activate; the live region announces the hoard; mobile tap activates with no pull; reduced motion keeps the button still while the counter climbs; axe clean).
