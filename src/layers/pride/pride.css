@@ -1,0 +1,91 @@
+.mirror {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --sheen: 0%;
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-r: 140px;
+  position: relative;
+  width: min(22rem, 86vw);
+  aspect-ratio: 3 / 4;
+  max-height: 46svh;
+  margin-inline: auto;
+  border-radius: 0.5rem;
+}
+
+.mirror__tilt {
+  position: absolute;
+  inset: 0;
+  transform: perspective(1200px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.mirror__frame {
+  position: absolute;
+  inset: 0;
+  padding: 0.7rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #f7e7a1, #d4af37 40%, #8a6d1c 70%, #d4af37);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.7), inset 0 0 0 2px rgb(255 255 255 / 0.25), inset 0 0 12px rgb(0 0 0 / 0.5);
+}
+
+.mirror__glass {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  background:
+    radial-gradient(120% 80% at 30% 10%, #1c1b26 0%, transparent 60%),
+    linear-gradient(160deg, #101016 0%, #050507 55%, #14131a 100%);
+  box-shadow: inset 0 0 2.5rem #000;
+}
+
+.mirror__sheen {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(115deg, transparent 42%, rgb(247 231 161 / 0.16) 50%, transparent 58%);
+  transform: translateX(var(--sheen));
+  pointer-events: none;
+}
+
+.mirror__spot {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  background: radial-gradient(circle var(--spot-r) at var(--spot-x) var(--spot-y), rgb(247 231 161 / 0.55), rgb(212 175 55 / 0.2) 55%, transparent 100%);
+}
+
+.mirror__inscription {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  text-align: center;
+  font-family: var(--s-v-display-family);
+  font-weight: var(--s-v-display-weight);
+  font-size: clamp(1rem, 4.4vw, 1.5rem);
+  letter-spacing: 0.18em;
+  line-height: 1.6;
+  color: var(--s-accent-alt);
+  text-shadow: 0 0 8px rgb(212 175 55 / 0.6);
+  -webkit-mask-image: radial-gradient(circle var(--spot-r) at var(--spot-x) var(--spot-y), #000 55%, transparent 100%);
+  mask-image: radial-gradient(circle var(--spot-r) at var(--spot-x) var(--spot-y), #000 55%, transparent 100%);
+  pointer-events: none;
+}
+
+.mirror:focus-visible {
+  outline: 2px solid var(--s-accent-alt);
+  outline-offset: 6px;
+}
+
+[data-motion='reduced'] .mirror__tilt,
+[data-motion='reduced'] .mirror__sheen {
+  transform: none;
+  will-change: auto;
+}

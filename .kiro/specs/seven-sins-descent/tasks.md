@@ -111,7 +111,7 @@ reads strings from `copy.showcase`, and follows the module rules in §6.1. Every
 layer e2e spec covers desktop mouse, the `mobile` project's tap variant,
 keyboard, reduced motion, and an `axeScan` of its stop in both motion modes.
 
-- [ ] 9. Pride: the Mirror
+- [x] 9. Pride: the Mirror
   - Objective: Layer 1's perspective-reactive Mirror with the cursor-tracking golden spotlight, per §11.1.
   - Guidance: build the mirror, frame, sheen, spotlight and masked inscription in the slot; tilt and spotlight with the §11.1 constants; tap placement and idle drift on coarse pointers; focus reveal with the `chime` cue; reduced-motion variant.
   - Tests: `pride.math.test.ts` (`tiltFor` clamps to ±12° for inputs beyond ±1; `sheenFor` opposes `nx`; `driftPath` stays within ±1); `pride.e2e.ts` (mouse at the mirror's right edge gives `--tilt-y` close to +12° and never more; the spotlight follows the mouse; focus sets `data-reveal="full"` and the inscription is in the accessibility tree; mobile tap moves the spotlight and 3 s idle starts the drift; reduced motion has no tilt and a centered spotlight; axe clean).
