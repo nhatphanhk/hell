@@ -15,6 +15,8 @@ import { createActiveStop } from './core/active-stop.ts';
 import { exposeTestApi, parseFlags, showFpsOverlay } from './core/debug.ts';
 import { createAtmosphere } from './gfx/atmosphere.ts';
 import { createParticles } from './gfx/particles.ts';
+import { createCueBus } from './audio/bus.ts';
+import { createRegistry } from './layers/registry.ts';
 import { createMotion } from './core/motion.ts';
 import { createPointer } from './core/pointer.ts';
 import { createScroll } from './core/scroll.ts';
@@ -65,7 +67,24 @@ const ready = (async (): Promise<void> => {
 })();
 
 const hud = createHud({ stops, scroll, motion, ticker, ready });
+const bus = createCueBus();
+const registry = createRegistry({
+  stops,
+  root: descent,
+  motion,
+  pointer,
+  ticker,
+  atmosphere,
+  particles,
+  bus,
+  scroll,
+  gate,
+  announce: hud.announce,
+  breakId: flags.breakId,
+});
+motion.onChange(() => registry.remountAll());
 const active = createActiveStop(stops, ({ from, to }) => {
+  registry.setActive({ from, to });
   theme.apply(to);
   hud.setActive(to, from);
   atmosphere.setStop(to);
