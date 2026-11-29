@@ -69,7 +69,7 @@ How to use this plan:
   - Budget: 100m.
   - _Requirements: 2.1, 2.2, 2.3, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 15.2, 16.2, 17.1, 17.2_
 
-- [ ] 6. Atmosphere shader and fallback
+- [x] 6. Atmosphere shader and fallback
   - Objective: the shared WebGL air that blends from stop to stop, a static frame in reduced motion, and a CSS fallback that keeps everything usable.
   - Guidance: extend `src/core/debug.ts` to all of §7.8 (the `fps` and `nogl` flags and the `?debug=fps` overlay). `src/gfx/atmosphere.ts` creates its own canvas and implements §12.1 (render scale, DPR caps, uniforms, `pulse`, visibility pause, context loss with the 2 s restore window, `?nogl`). `atmosphere.vert.glsl` and `atmosphere.frag.glsl` per §12.1. `atmosphere.math.ts` holds `blendStops` and the §8.3 smoothstep curve. `src/styles/atmosphere.css` holds canvas and fallback styles. Wire into `main.ts` and the ticker, and add `atmosphere()` stats to `window.__inferno` (§7.8).
   - Tests: `src/gfx/atmosphere.math.test.ts` (t = 0 and 1 return the stops' values; the curve is monotonic; colors mix in linear space); `src/core/debug.test.ts` (adds the `fps` and `nogl` flags); `tests/e2e/atmosphere.spec.ts` (`?nogl` shows the fallback and hides the canvas; the canvas is `aria-hidden`; in reduced motion two screenshots 1 s apart are identical; `?debug=fps` shows the overlay; stops remain usable with `?nogl`).

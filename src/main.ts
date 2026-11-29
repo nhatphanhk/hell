@@ -4,13 +4,15 @@ import './styles/layers.css';
 import './styles/base.css';
 import './styles/typography.css';
 import './styles/hud.css';
+import './styles/atmosphere.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { STOPS } from './config/layers.ts';
 import { validateStops } from './config/validate.ts';
 import { createActiveStop } from './core/active-stop.ts';
-import { exposeTestApi, parseFlags } from './core/debug.ts';
+import { exposeTestApi, parseFlags, showFpsOverlay } from './core/debug.ts';
+import { createAtmosphere } from './gfx/atmosphere.ts';
 import { createMotion } from './core/motion.ts';
 import { createPointer } from './core/pointer.ts';
 import { createScroll } from './core/scroll.ts';
@@ -29,12 +31,15 @@ const theme = createTheme(stops[0]!, motion.mode());
 const descent = document.querySelector('main') as HTMLElement;
 render(stops, descent);
 const ticker = createTicker();
-createPointer(ticker);
+const pointer = createPointer(ticker);
 // Sections are looked up inside main: the HUD's links also carry data-stop.
 const scroll = createScroll({ stops, motion, ticker, build: (s) => buildLayerShells(s, descent) });
+const atmosphere = createAtmosphere({ stops, motion, ticker, pointer, scroll, forceFallback: flags.nogl });
+if (flags.fps) showFpsOverlay(ticker);
 motion.onChange((mode) => {
   theme.setMotion(mode);
   scroll.rebuild();
+  atmosphere.setMotion(mode);
 });
 
 const nextFrames = (n: number): Promise<void> =>
@@ -56,6 +61,7 @@ const hud = createHud({ stops, scroll, motion, ticker, ready });
 const active = createActiveStop(stops, ({ from, to }) => {
   theme.apply(to);
   hud.setActive(to, from);
+  atmosphere.setStop(to);
 }, descent);
 
 if (flags.test) {
@@ -69,5 +75,6 @@ if (flags.test) {
     readingPoint: scroll.readingPoint,
     motion: motion.mode,
     hud: hud.read,
+    atmosphere: atmosphere.stats,
   });
 }
