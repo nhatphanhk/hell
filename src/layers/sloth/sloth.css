@@ -1,0 +1,85 @@
+.sloth {
+  position: relative;
+  isolation: isolate;
+  width: min(60rem, 92vw);
+  min-height: min(22rem, 50svh);
+  margin-inline: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: pan-y;
+  background: radial-gradient(ellipse at 50% 100%, rgb(143 168 255 / 0.1), transparent 70%);
+  border: 1px solid rgb(143 168 255 / 0.25);
+  border-radius: 0.5rem;
+}
+
+.shards {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.shard {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.45), transparent 35%),
+    linear-gradient(200deg, rgb(143 168 255 / 0.35), rgb(18 23 53 / 0.55));
+  opacity: 0.8;
+  will-change: transform;
+}
+
+.lament {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  margin: 0;
+  padding: 1rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--s-v-display-family);
+  font-weight: var(--s-v-display-weight);
+  font-style: italic;
+  font-size: clamp(1.6rem, 5vw, 3.2rem);
+  line-height: 1.2;
+  text-align: center;
+  color: var(--s-ink-muted, #9aa1b5);
+  pointer-events: none;
+}
+
+.sloth__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.sloth__button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.6rem 1.4rem;
+  font: inherit;
+  letter-spacing: 0.12em;
+  color: var(--s-ink, #dfe3ef);
+  cursor: pointer;
+  background: rgb(7 10 26 / 0.7);
+  border: 1px solid var(--s-accent, #8fa8ff);
+  border-radius: 0.4rem;
+}
+
+.sloth__button:focus-visible {
+  outline: 2px solid var(--s-accent, #8fa8ff);
+  outline-offset: 3px;
+}
+
+.sloth[data-resting='true'] .sloth__button[data-test='rest'] {
+  background: rgb(143 168 255 / 0.18);
+}
+
+[data-motion='reduced'] .shard {
+  will-change: auto;
+}

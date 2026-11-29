@@ -176,7 +176,7 @@ These tasks join the same pool as Phase 3. Only Task 16 may edit `src/main.ts`,
   - Budget: 90m.
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 15.5, 16.5, 17.3_
 
-- [ ] 15. Sloth: frozen weight, Rest and Ascend
+- [x] 15. Sloth: frozen weight, Rest and Ascend
   - Objective: Layer 7's over-damped shards, slow-fading type, Rest/Wake, and Ascend Back to Surface, per §11.7.
   - Guidance: spring integration with `K = 6`, `C = 7` in steps of at most 1/120 s; word fade-in over 5 s on `enter`; idle lament fade to 30% after 8 s; Rest via `ctx.time.setScale(0.25)` with the Wake relabel and restore on Wake, scroll or `leave`; Ascend via `ctx.navigation.ascend()`; `rest`, `wake` cues (`ascend` is cued by the Gate); reduced-motion variant. Confirm that the core applies Sloth's HUD damping and scroll smoothing from the config.
   - Tests: `sloth.math.test.ts` (no overshoot; settle time at least 2 s; over-damped check); `sloth.e2e.ts` (a shard's sampled position approaches the pointer without passing it and is still moving after 1.5 s; heading words reach full opacity by 5.5 s; 11 s after the last input the lament is below 50% opacity, and it recovers on mouse move; Rest relabels to Wake and sets `data-resting`; Ascend reaches the Gate, the HUD reads 0 m and 18 °C, focus is on `#surface-title` and the return line is visible; while Sloth is active the HUD lags behind a quick scroll; reduced motion keeps shards still and Ascend instant; axe clean).
