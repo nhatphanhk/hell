@@ -141,7 +141,7 @@ keyboard, reduced motion, and an `axeScan` of its stop in both motion modes.
   - Budget: 90m.
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 15.5, 16.5, 17.3_
 
-- [ ] 12. Envy: the watchers
+- [x] 12. Envy: the watchers
   - Objective: Layer 4's eyes that track the cursor and cards that covet each other's focus, per §11.4.
   - Guidance: 5 SVG eyes with clamped pupils; 4 focusable cards; covet on hover or focus (lean 6°, move 40% of the glow); blinks every 2–6 s from `ctx.rng`; the mimic ring mirroring the pointer across the stage's vertical center (fine pointer, full motion only); last-tap tracking on touch; `blink` cue at most once per second; reduced-motion variant.
   - Tests: `envy.math.test.ts` (`pupilOffset` never beyond 35% of the radius; `covet` conserves the total and moves 40%; edge cards; `nextBlinkDelay` in [2, 6]; `mirrorX`); `envy.e2e.ts` (pupils shift toward the mouse; focusing card 2 sets `data-lean` on cards 1 and 3 and lowers card 2's `data-glow` by 40%; with the mouse 200 px left of center, the mimic settles about 200 px right of center; mobile tap retargets the pupils and shows no mimic; reduced motion has no blink, no lean and no mimic; axe clean).
