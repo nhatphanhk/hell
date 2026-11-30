@@ -1,4 +1,4 @@
-﻿.envy {
+.envy {
   position: relative;
   width: min(60rem, 92vw);
   margin-inline: auto;
@@ -26,14 +26,31 @@
   stroke-width: 1.5;
 }
 
+.eye__veins {
+  fill: none;
+  stroke: rgb(168 24 44 / 0.55);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  transition: stroke 0.35s ease;
+}
+
 .eye__iris {
   fill: #3ee08f;
   stroke: #00a86b;
   stroke-width: 2;
+  transition: fill 0.35s ease;
 }
 
 .eye__pupil {
   fill: #05090b;
+}
+
+.envy[data-stare='true'] .eye__veins {
+  stroke: rgb(220 35 60 / 0.85);
+}
+
+.envy[data-stare='true'] .eye__iris {
+  fill: #ff5868;
 }
 
 .eye__lid {
@@ -49,6 +66,8 @@
 
 .card {
   --glow: 1;
+  position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
   min-height: 9rem;
@@ -62,7 +81,26 @@
   will-change: transform, box-shadow;
 }
 
+.card__thorns {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: #05090b;
+  stroke: rgb(62 224 143 / 0.4);
+  stroke-width: 1;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.card[data-lean='6'] .card__thorns,
+.card[data-lean='-6'] .card__thorns {
+  opacity: 0.9;
+}
+
 .card__title {
+  position: relative;
   margin: 0;
   font-family: var(--s-v-display-family);
   font-size: clamp(1.1rem, 2.4vw, 1.5rem);
@@ -80,11 +118,41 @@
   top: 0;
   width: 56px;
   height: 56px;
-  border: 2px solid rgb(62 224 143 / 0.45);
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(62 224 143 / 0.12), transparent 70%);
+  background: radial-gradient(circle, rgb(62 224 143 / 0.16), transparent 72%);
   pointer-events: none;
   will-change: transform;
+}
+
+.mimic__sigil {
+  width: 100%;
+  height: 100%;
+}
+
+.mimic__halo {
+  fill: none;
+  stroke: rgb(62 224 143 / 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.mimic__eye {
+  fill: #05090b;
+  stroke: #3ee08f;
+  stroke-width: 1.5;
+}
+
+.mimic__core {
+  fill: #3ee08f;
+}
+
+.mimic[data-stalking='true'] .mimic__halo,
+.mimic[data-stalking='true'] .mimic__eye {
+  stroke: #ff5868;
+}
+
+.mimic[data-stalking='true'] .mimic__core {
+  fill: #ff5868;
 }
 
 @media (max-width: 599px) {
@@ -104,4 +172,9 @@
 
 [data-motion='reduced'] .card {
   will-change: auto;
+}
+
+[data-motion='reduced'] .eye__veins,
+[data-motion='reduced'] .card__thorns {
+  display: none;
 }

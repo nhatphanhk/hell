@@ -66,13 +66,20 @@ export function createDrone(ctx: BaseAudioContext, dest: AudioNode, p: DronePara
   saw.detune.value = -p.detune;
   const tri = ctx.createOscillator();
   tri.type = 'triangle';
-  tri.frequency.value = p.root * 1.5;
+  tri.frequency.value = p.root * 1.498;
   tri.detune.value = p.detune;
+  const sub = ctx.createOscillator();
+  sub.type = 'sine';
+  sub.frequency.value = Math.max(24, p.root * 0.5);
   const oscGain = ctx.createGain();
-  oscGain.gain.value = 0.6;
+  oscGain.gain.value = 0.48;
+  const subGain = ctx.createGain();
+  subGain.gain.value = 0.25;
   saw.connect(oscGain);
   tri.connect(oscGain);
+  sub.connect(subGain);
   oscGain.connect(lowpass);
+  subGain.connect(lowpass);
 
   const hiss = ctx.createBufferSource();
   hiss.buffer = noise;
@@ -97,7 +104,7 @@ export function createDrone(ctx: BaseAudioContext, dest: AudioNode, p: DronePara
   lowpass.connect(body);
   body.connect(fader);
   fader.connect(dest);
-  const sources = [saw, tri, hiss, lfo];
+  const sources = [saw, tri, sub, hiss, lfo];
   sources.forEach((s) => s.start());
   return {
     fader,
@@ -134,6 +141,9 @@ export const CUE_SECONDS: Record<CueName, number> = {
   rest: 2,
   wake: 0.8,
   ascend: 5,
+  whisper: 0.9,
+  heartbeat: 0.55,
+  apparition: 1.1,
 };
 
 interface Ctx {
@@ -208,11 +218,12 @@ export function playCue(ctx: BaseAudioContext, mix: AudioNode, noise: AudioBuffe
       break;
     }
     case 'collapse': {
-      hissThrough(c, 'lowpass', 900, len, 60).connect(envelope(c, v, len, 0.05));
+      hissThrough(c, 'lowpass', 1100, len, 55).connect(envelope(c, v, len, 0.03));
+      tone(c, 'sawtooth', 140, len * 0.7, 34).connect(envelope(c, v * 0.7, len * 0.7, 0.006));
       break;
     }
     case 'glass': {
-      [1800, 2700].forEach((f, i) => tone(c, 'sine', f * k, len).connect(envelope(c, v * (i ? 0.5 : 0.8), len, 0.002)));
+      [1800, 2700, 2860].forEach((f, i) => tone(c, 'sine', f * k, len).connect(envelope(c, v * (i ? 0.4 : 0.75), len, 0.002)));
       break;
     }
     case 'blink': {
@@ -220,7 +231,8 @@ export function playCue(ctx: BaseAudioContext, mix: AudioNode, noise: AudioBuffe
       break;
     }
     case 'gulp': {
-      tone(c, 'sine', 180 * k, len, 60 * k).connect(envelope(c, v, len, 0.01));
+      tone(c, 'sine', 180 * k, len, 48 * k).connect(envelope(c, v, len, 0.01));
+      hissThrough(c, 'bandpass', 520 * k, len, 180 * k).connect(envelope(c, v * 0.45, len, 0.01));
       break;
     }
     case 'strike': {
@@ -239,6 +251,24 @@ export function playCue(ctx: BaseAudioContext, mix: AudioNode, noise: AudioBuffe
     case 'ascend': {
       [1, 1.5, 2].forEach((m, i) => tone(c, 'sine', 440 * m * k, len, 880 * m * k).connect(envelope(c, v * 0.4, len, 1 + i * 0.5)));
       hissThrough(c, 'highpass', 1500, len, 5000).connect(envelope(c, v * 0.2, len, 2));
+      break;
+    }
+    case 'whisper': {
+      hissThrough(c, 'bandpass', 1900 * k, len, 950 * k).connect(envelope(c, v * 0.55, len, 0.16));
+      hissThrough(c, 'bandpass', 3200 * k, len, 1500 * k).connect(envelope(c, v * 0.35, len, 0.22));
+      break;
+    }
+    case 'heartbeat': {
+      tone(c, 'sine', 68, 0.18, 36).connect(envelope(c, v, 0.18, 0.01));
+      const c2: Ctx = { ...c, t: when + 0.24 };
+      tone(c2, 'sine', 62, 0.24, 34).connect(envelope(c2, v * 0.8, 0.24, 0.01));
+      break;
+    }
+    case 'apparition': {
+      [415, 587, 1245].forEach((f, i) =>
+        tone(c, i === 0 ? 'sawtooth' : 'sine', f * k, len, f * k * 0.94).connect(envelope(c, v * (i === 0 ? 0.3 : 0.45), len, 0.04)),
+      );
+      hissThrough(c, 'bandpass', 2400, len, 700).connect(envelope(c, v * 0.5, len, 0.05));
       break;
     }
   }

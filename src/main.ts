@@ -6,13 +6,16 @@ import './styles/typography.css';
 import './styles/hud.css';
 import './styles/atmosphere.css';
 import './styles/gate.css';
+import './styles/haunt.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { LAYER_OMENS } from './config/haunting.ts';
 import { STOPS } from './config/layers.ts';
 import { validateStops } from './config/validate.ts';
 import { createActiveStop } from './core/active-stop.ts';
 import { exposeTestApi, parseFlags, showFpsOverlay } from './core/debug.ts';
+import { createHaunt } from './core/haunt.ts';
 import { createAtmosphere } from './gfx/atmosphere.ts';
 import { createParticles } from './gfx/particles.ts';
 import { createCueBus } from './audio/bus.ts';
@@ -42,15 +45,7 @@ const pointer = createPointer(ticker);
 const scroll = createScroll({ stops, motion, ticker, build: (s) => buildLayerShells(s, descent) });
 const atmosphere = createAtmosphere({ stops, motion, ticker, pointer, scroll, forceFallback: flags.nogl });
 const particles = createParticles({ motion, ticker, pointer, initial: stops[0]!.particles });
-const gate = createGate({ scroll, motion, root: descent });
 if (flags.fps) showFpsOverlay(ticker);
-motion.onChange((mode) => {
-  theme.setMotion(mode);
-  scroll.rebuild();
-  atmosphere.setMotion(mode);
-  particles.setMotion(mode);
-  gate.setMotion(mode);
-});
 
 const nextFrames = (n: number): Promise<void> =>
   new Promise((resolve) => {
@@ -71,12 +66,25 @@ const engine = createAudioEngine({ stops });
 const bus = createCueBus();
 bus.setSink(engine.cue);
 const hud = createHud({ stops, scroll, motion, ticker, ready, sound: engine });
+const haunt = createHaunt({
+  stops,
+  motion,
+  pointer,
+  ticker,
+  onAtmosphereDread: atmosphere.setDread,
+  onWhisper: hud.setWhisper,
+  onCue: bus.cue,
+});
+const gate = createGate({ scroll, motion, root: descent, onReturn: haunt.markEscaped });
 // The Gate's own cues: the Descend link and the climb back (design 13).
 const climb = (): Promise<void> => {
   bus.cue('ascend');
   return gate.ascend();
 };
-descent.querySelector('.gate__cta')?.addEventListener('click', () => bus.cue('descend'));
+descent.querySelector('.gate__cta')?.addEventListener('click', () => {
+  bus.cue('descend');
+  haunt.spike(0.25);
+});
 const registry = createRegistry({
   stops,
   root: descent,
@@ -86,17 +94,33 @@ const registry = createRegistry({
   atmosphere,
   particles,
   bus,
+  haunt: {
+    spike: haunt.spike,
+    omen: (id, i = 0) => {
+      const list = LAYER_OMENS[id];
+      return list[i % list.length] ?? '';
+    },
+  },
   scroll,
   gate: { ascend: climb },
   announce: hud.announce,
   breakId: flags.breakId,
 });
-motion.onChange(() => registry.remountAll());
+motion.onChange((mode) => {
+  theme.setMotion(mode);
+  scroll.rebuild();
+  atmosphere.setMotion(mode);
+  particles.setMotion(mode);
+  gate.setMotion(mode);
+  haunt.setMotion(mode);
+  registry.remountAll();
+});
 const active = createActiveStop(stops, ({ from, to }) => {
   registry.setActive({ from, to });
   engine.setStop(to);
   theme.apply(to);
   hud.setActive(to, from);
+  haunt.setStop(to);
   atmosphere.setStop(to);
   particles.setKind(to.particles);
 }, descent);

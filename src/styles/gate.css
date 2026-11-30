@@ -1,11 +1,93 @@
-/* Gate behavior styles: split title, scroll cue motion and the return line (design 10.1). */
+/* Gate behavior styles: split title, haunted archway, scroll cue motion and the return twist. */
 /* No fade: a half-faded cue would fail contrast checks. */
 .gate__cue[data-visible='false'] {
   visibility: hidden;
 }
 
+.gate__arch {
+  position: absolute;
+  top: 2svh;
+  left: 50%;
+  width: min(38rem, 92vw);
+  height: auto;
+  margin-left: calc(min(38rem, 92vw) / -2);
+  pointer-events: none;
+  opacity: 0.32;
+}
+
+.gate__arch-stone {
+  fill: none;
+  stroke: color-mix(in oklab, var(--s-ink-muted) 45%, transparent);
+  stroke-width: 1.5;
+}
+
+.gate__arch-crack {
+  fill: none;
+  stroke: var(--s-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.gate__arch-eyes {
+  fill: var(--s-accent);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+[data-motion='full'] .gate[data-escaped='true'] .gate__arch-eyes {
+  opacity: 0.85;
+}
+
+.gate__title-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.gate__title-echo {
+  position: absolute;
+  inset: 0;
+  font-family: var(--s-v-display-family);
+  font-weight: var(--s-v-display-weight);
+  font-size: clamp(3rem, 10vw, 9rem);
+  letter-spacing: var(--s-v-display-tracking);
+  text-transform: var(--s-v-display-case);
+  font-style: var(--s-v-display-style);
+  line-height: 1.05;
+  color: var(--s-accent);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-motion='full'] .gate__title-echo {
+  animation: gate-echo-twitch 7s steps(1, end) infinite;
+}
+
+@keyframes gate-echo-twitch {
+  0%, 91%, 95%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  92% {
+    opacity: 0.34;
+    transform: translate3d(-4px, 1px, 0);
+  }
+  93% {
+    opacity: 0.24;
+    transform: translate3d(5px, -1px, 0);
+  }
+  94% {
+    opacity: 0.3;
+    transform: translate3d(-2px, 0, 0);
+  }
+}
+
 .gate__cue-line {
   transform-origin: top;
+}
+
+[data-motion='full'] .gate__cue-line {
   animation: gate-cue-fall 2.4s ease-in-out infinite;
 }
 
@@ -15,19 +97,56 @@
   100% { transform: scaleY(1) translateY(1rem); opacity: 0; }
 }
 
-/* Reduced motion: a static cue (criterion 1.6). */
-[data-motion='reduced'] .gate__cue-line {
-  animation: none;
-}
-
 .gate__cta {
+  position: relative;
   transition: box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
-.gate__cta:hover {
-  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--s-accent) 55%, transparent);
+.gate__cta:hover,
+.gate__cta:focus-visible {
+  box-shadow: 0 0 1.4rem color-mix(in oklab, var(--s-accent) 65%, transparent), inset 0 0 0.75rem color-mix(in oklab, var(--s-accent) 30%, transparent);
 }
 
-.gate__return[hidden] {
+.gate__cta-whisper {
+  margin: 0.6rem 0 0;
+  font-size: 0.85em;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: var(--s-accent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+[data-motion='full'] .gate__cta:hover + .gate__cta-whisper,
+[data-motion='full'] .gate__cta:focus-visible + .gate__cta-whisper {
+  opacity: 0.85;
+}
+
+.gate__return[hidden],
+.gate__twist[hidden] {
+  display: none;
+}
+
+.gate__twist {
+  margin: 0.5rem 0 0;
+  font-size: 0.95em;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  color: var(--s-accent);
+}
+
+[data-motion='full'] .gate__twist {
+  animation: gate-twist-in 1.4s ease-out;
+}
+
+@keyframes gate-twist-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Reduced motion: zero transforms/animations inside main. */
+[data-motion='reduced'] .gate__title-echo,
+[data-motion='reduced'] .gate__cta-whisper {
   display: none;
 }

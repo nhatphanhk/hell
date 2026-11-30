@@ -32,6 +32,8 @@ export interface Atmosphere {
   /** Call on every active-stop change; in reduced motion this draws the one static frame. */
   setStop(stop: StopConfig): void;
   setMotion(mode: MotionMode): void;
+  /** Sets the psychological dread and heartbeat pulse (0..1); ignored in reduced motion. */
+  setDread(dread: number, heartbeat: number): void;
   /** A local bloom at `x`, `y` (0 to 1, origin top left). Strength is capped at 0.15 and decays. */
   pulse(x: number, y: number, strength: number): void;
   stats(): AtmosphereStats;
@@ -61,6 +63,8 @@ export function createAtmosphere({ stops, motion, ticker, pointer, scroll, force
   let time = 0;
   let frames = 0;
   let pulseState = { x: 0.5, y: 0.5, strength: 0 };
+  let dreadLevel = 0;
+  let heartbeatLevel = 0;
   let px = 0.5;
   let py = 0.5;
   let restoreTimer = 0;
@@ -98,6 +102,8 @@ export function createAtmosphere({ stops, motion, ticker, pointer, scroll, force
           uVignette: { value: 0 },
           uPointerGlow: { value: 0 },
           uPulse: { value: [0.5, 0.5, 0] },
+          uDread: { value: 0 },
+          uHeartbeat: { value: 0 },
         },
       });
       if (!gl.getProgramParameter(program.program, gl.LINK_STATUS)) return false;
@@ -141,6 +147,8 @@ export function createAtmosphere({ stops, motion, ticker, pointer, scroll, force
     u.uVignette!.value = v.vignette;
     u.uPointerGlow!.value = motion.mode() === 'full' ? v.pointerGlow : 0;
     u.uPulse!.value = [pulseState.x, pulseState.y, motion.mode() === 'full' ? pulseState.strength : 0];
+    u.uDread!.value = animated() ? dreadLevel : 0;
+    u.uHeartbeat!.value = animated() ? heartbeatLevel : 0;
     renderer.render({ scene: mesh });
     frames++;
   }
@@ -186,6 +194,10 @@ export function createAtmosphere({ stops, motion, ticker, pointer, scroll, force
     },
     setMotion() {
       if (!animated()) draw(valuesAtRest());
+    },
+    setDread(dread, heartbeat) {
+      dreadLevel = clamp(dread, 0, 1);
+      heartbeatLevel = clamp(heartbeat, 0, 1);
     },
     pulse(x, y, strength) {
       pulseState = { x: clamp(x, 0, 1), y: 1 - clamp(y, 0, 1), strength: clamp(strength, 0, PULSE_MAX) };

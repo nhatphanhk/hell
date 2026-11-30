@@ -9,6 +9,12 @@
   background: radial-gradient(ellipse at 50% 100%, rgb(255 77 31 / 0.18), transparent 70%), var(--s-surface, #1f1a19);
   border: 1px solid #5a2a1c;
   border-radius: 0.5rem;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+[data-motion='full'] .wrath[data-fury='true'] {
+  border-color: #ff4d1f;
+  box-shadow: 0 0 28px rgb(255 77 31 / 0.45), inset 0 0 36px rgb(255 40 10 / 0.22);
 }
 
 .fractures {
@@ -17,6 +23,17 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.fracture__scorch {
+  fill: rgb(20 4 2 / 0.75);
+  stroke: rgb(255 77 31 / 0.4);
+  stroke-width: 1.5;
+}
+
+.fracture__abyss-eye {
+  fill: #ffb38a;
+  filter: drop-shadow(0 0 4px #ff4d1f);
 }
 
 .fracture__glow,

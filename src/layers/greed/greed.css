@@ -2,13 +2,14 @@
   --greed-glow: 0;
   display: grid;
   justify-items: center;
-  gap: 1.25rem;
+  gap: 1.1rem;
 }
 
 .greed__stack {
   position: relative;
-  width: 5rem;
-  height: 4.5rem;
+  width: 7rem;
+  height: 4.8rem;
+  overflow: visible;
 }
 
 .greed__coin {
@@ -27,6 +28,55 @@
   display: none;
 }
 
+.greed__claws {
+  position: absolute;
+  left: 50%;
+  bottom: -0.4rem;
+  width: 9rem;
+  height: auto;
+  margin-left: -4.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.35s ease;
+}
+
+.greed__claw-bone {
+  fill: none;
+  stroke: #d6cbb5;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-motion='full'] .greed[data-level='3'] .greed__claws {
+  opacity: 0.35;
+  transform: translateY(14px);
+}
+
+[data-motion='full'] .greed[data-level='4'] .greed__claws {
+  opacity: 0.55;
+  transform: translateY(9px);
+}
+
+[data-motion='full'] .greed[data-level='5'] .greed__claws {
+  opacity: 0.75;
+  transform: translateY(4px);
+}
+
+[data-motion='full'] .greed[data-level='6'] .greed__claws,
+[data-motion='full'] .greed[data-level='7'] .greed__claws {
+  opacity: 0.92;
+  transform: translateY(-2px);
+}
+
+[data-motion='full'] .greed[data-trapped='true'] .greed__claws {
+  opacity: 1;
+}
+
+[data-motion='full'] .greed[data-trapped='true'] .greed__claw-bone {
+  stroke: #ff7a45;
+}
+
 .magnet-wrap {
   display: grid;
   place-items: center;
@@ -34,6 +84,7 @@
 }
 
 .magnet {
+  position: relative;
   display: grid;
   place-items: center;
   width: 9rem;
@@ -53,7 +104,30 @@
   will-change: transform;
 }
 
+.magnet__sigil {
+  position: absolute;
+  inset: 0.7rem;
+  width: calc(100% - 1.4rem);
+  height: calc(100% - 1.4rem);
+  fill: none;
+  stroke: rgb(90 50 0 / 0.25);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+[data-motion='full'] .greed[data-level='5'] .magnet,
+[data-motion='full'] .greed[data-level='6'] .magnet,
+[data-motion='full'] .greed[data-level='7'] .magnet {
+  border-color: #ff9c42;
+}
+
+[data-motion='full'] .greed[data-trapped='true'] .magnet {
+  border-color: #ff4d1f;
+  box-shadow: 0 0 36px rgb(255 77 31 / 0.7), inset 0 0 18px rgb(80 0 0 / 0.6);
+}
+
 .magnet__label {
+  position: relative;
   display: block;
   padding: 0 0.5rem;
   font-size: 0.95rem;
@@ -73,6 +147,35 @@
   color: var(--s-accent, #ffb627);
 }
 
+.greed__taunt {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  color: #ffb627;
+  opacity: 0;
+  transition: opacity 0.35s ease, color 0.35s ease;
+  pointer-events: none;
+}
+
+[data-motion='full'] .greed[data-level='4'] .greed__taunt,
+[data-motion='full'] .greed[data-level='5'] .greed__taunt,
+[data-motion='full'] .greed[data-level='6'] .greed__taunt,
+[data-motion='full'] .greed[data-level='7'] .greed__taunt {
+  opacity: 0.85;
+}
+
+[data-motion='full'] .greed[data-trapped='true'] .greed__taunt {
+  opacity: 1;
+  color: #ff7a52;
+}
+
 [data-motion='reduced'] .magnet {
   will-change: auto;
+}
+
+[data-motion='reduced'] .greed__claws,
+[data-motion='reduced'] .greed__taunt {
+  display: none;
 }

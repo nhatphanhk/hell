@@ -1,0 +1,137 @@
+/* Global peripheral haunting overlay (sits outside <main>, pointer-events: none). */
+.haunt-veil {
+  --haunt-dread: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.haunt-veil__tendrils {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: calc(var(--haunt-dread, 0) * 0.62);
+  transition: opacity 0.8s ease-out;
+}
+
+.haunt-veil__tendrils path {
+  fill: color-mix(in oklab, var(--c-bg-deep, #050404) 88%, #220004);
+}
+
+.haunt-veil__eyes {
+  position: absolute;
+  width: 9rem;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 1.1s ease-out, transform 1.1s ease-out;
+}
+
+.haunt-veil[data-corner='top-right'] .haunt-veil__eyes {
+  top: 4.5rem;
+  right: 4rem;
+}
+
+.haunt-veil[data-corner='bottom-left'] .haunt-veil__eyes {
+  bottom: 5.5rem;
+  left: 2.5rem;
+}
+
+.haunt-veil[data-corner='center'] .haunt-veil__eyes {
+  top: 14svh;
+  left: 50%;
+  transform: translateX(-50%) scale(1.06);
+}
+
+.haunt-veil[data-state='watching'] .haunt-veil__eyes {
+  opacity: 0.65;
+  transform: scale(1);
+}
+
+.haunt-veil[data-state='spike'] .haunt-veil__eyes {
+  opacity: 0.78;
+  transition-duration: 0.18s;
+}
+
+.haunt-veil[data-state='dormant'] .haunt-veil__eyes {
+  transition-duration: 0.08s;
+}
+
+.haunt-eye__sclera {
+  fill: color-mix(in oklab, var(--c-ink, #efe6dc) 75%, #000);
+  stroke: color-mix(in oklab, var(--c-accent, #e25822) 65%, #000);
+  stroke-width: 1.5;
+}
+
+.haunt-eye__iris {
+  fill: var(--c-accent, #e25822);
+}
+
+.haunt-eye__pupil {
+  fill: #020102;
+}
+
+.haunt-veil__omen {
+  position: absolute;
+  margin: 0;
+  max-width: 24ch;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--c-accent, #e25822) 72%, var(--c-ink, #efe6dc));
+  text-shadow: 0 2px 14px #000;
+  opacity: 0;
+  transition: opacity 0.9s ease-out;
+}
+
+.haunt-veil[data-corner='top-right'] .haunt-veil__omen {
+  top: 8.2rem;
+  right: 4rem;
+  text-align: right;
+}
+
+.haunt-veil[data-corner='bottom-left'] .haunt-veil__omen {
+  bottom: 9.2rem;
+  left: 2.5rem;
+}
+
+.haunt-veil[data-corner='center'] .haunt-veil__omen {
+  top: 23svh;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.haunt-veil[data-state='watching'] .haunt-veil__omen,
+.haunt-veil[data-state='spike'] .haunt-veil__omen {
+  opacity: 0.85;
+}
+
+.haunt-veil[data-state='dormant'] .haunt-veil__omen {
+  transition-duration: 0.06s;
+}
+
+[data-motion='reduced'] .haunt-veil {
+  display: none;
+}
+
+@media (max-width: 599.98px) {
+  .haunt-veil__eyes {
+    width: 6.5rem;
+  }
+
+  .haunt-veil[data-corner='top-right'] .haunt-veil__eyes {
+    top: 6rem;
+    right: 1rem;
+  }
+
+  .haunt-veil[data-corner='top-right'] .haunt-veil__omen {
+    top: 8.5rem;
+    right: 1rem;
+  }
+}

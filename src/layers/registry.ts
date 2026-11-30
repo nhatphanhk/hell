@@ -23,6 +23,7 @@ export interface RegistryOptions {
   atmosphere: Pick<Atmosphere, 'pulse'>;
   particles: Pick<Particles, 'burst'>;
   bus: Pick<CueBus, 'cue'>;
+  haunt?: { spike(amount: number, omen?: string): void; omen(id: LayerId, index?: number): string };
   scroll: Pick<Scroll, 'scrollToStop'>;
   gate: Pick<Gate, 'ascend'>;
   announce(message: string): void;
@@ -139,6 +140,12 @@ export function createRegistry(o: RegistryOptions): Registry {
       burst: ({ x, y, count, colors }) => void o.particles.burst(x, y, count, colors?.[0]),
     },
     audio: { cue: (name, opts) => o.bus.cue(name, opts) },
+    haunt: o.haunt
+      ? {
+          spike: o.haunt.spike,
+          omen: (index = 0) => o.haunt!.omen(e.stop.id as LayerId, index),
+        }
+      : undefined,
     time: {
       setScale(scale) {
         e.scaled = scale !== 1;

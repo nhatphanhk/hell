@@ -20,12 +20,31 @@ const EMBERS = ['#ff4d1f', '#ffb38a', '#fff3e0'];
 
 const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K): SVGElementTagNameMap[K] => document.createElementNS(SVG_NS, tag);
 
+function appendAbyssEyes(g: SVGGElement, x: number, y: number): void {
+  const ring = svgEl('circle');
+  ring.setAttribute('class', 'fracture__scorch');
+  ring.setAttribute('cx', x.toFixed(1));
+  ring.setAttribute('cy', y.toFixed(1));
+  ring.setAttribute('r', '18');
+  g.append(ring);
+  for (const dx of [-8, 8]) {
+    const eye = svgEl('ellipse');
+    eye.setAttribute('class', 'fracture__abyss-eye');
+    eye.setAttribute('cx', (x + dx).toFixed(1));
+    eye.setAttribute('cy', (y - 3).toFixed(1));
+    eye.setAttribute('rx', '3.5');
+    eye.setAttribute('ry', '2');
+    g.append(eye);
+  }
+}
+
 function mount(ctx: LayerContext): LayerInstance {
   const reduced = ctx.motion.reduced;
   const root = document.createElement('div');
   root.className = 'wrath';
   root.dataset.layerModule = 'wrath';
   root.dataset.strikes = '0';
+  root.dataset.fury = 'false';
 
   const fractures = svgEl('svg');
   fractures.setAttribute('class', 'fractures');
@@ -72,6 +91,7 @@ function mount(ctx: LayerContext): LayerInstance {
   const live: Array<{ g: SVGGElement; tl: gsap.core.Timeline }> = [];
   let shake: gsap.core.Timeline | null = null;
   let strikes = 0;
+  let furyTimer = 0;
 
   const accent = (): string => getComputedStyle(root).getPropertyValue('--s-accent').trim() || '#ff4d1f';
 
@@ -92,10 +112,12 @@ function mount(ctx: LayerContext): LayerInstance {
 
   const crack = (at: Point): void => {
     const rect = root.getBoundingClientRect();
-    const f = fracturePath(ctx.rng, { x: at.x - rect.left, y: at.y - rect.top }, { width: rect.width, height: rect.height });
+    const localAt = { x: at.x - rect.left, y: at.y - rect.top };
+    const f = fracturePath(ctx.rng, localAt, { width: rect.width, height: rect.height });
     const d = [f.main, ...f.branches].map(toD).join('');
     const g = svgEl('g');
     g.dataset.test = 'fracture';
+    if (!reduced) appendAbyssEyes(g, localAt.x, localAt.y);
     const glow = svgEl('path');
     const core = svgEl('path');
     glow.setAttribute('class', 'fracture__glow');
@@ -128,6 +150,16 @@ function mount(ctx: LayerContext): LayerInstance {
     ctx.particles.burst({ x: at.x, y: at.y, count: 24, speed: 220, colors: EMBERS });
     ctx.atmosphere.pulse(0.12, at);
     ctx.audio.cue('strike');
+    if (!reduced) {
+      ctx.haunt?.spike(0.28);
+      if (strikes % 3 === 0) {
+        root.dataset.fury = 'true';
+        window.clearTimeout(furyTimer);
+        furyTimer = window.setTimeout(() => (root.dataset.fury = 'false'), 650);
+        ctx.audio.cue('apparition');
+        ctx.haunt?.spike(0.45, ctx.haunt?.omen(0) ?? 'IT SEES THROUGH THE CRACK');
+      }
+    }
   };
 
   const onClick = (e: MouseEvent): void => {
@@ -146,6 +178,7 @@ function mount(ctx: LayerContext): LayerInstance {
       turbulence?.setAttribute('baseFrequency', `${(0.01 + 0.004 * Math.sin(time * 0.7)).toFixed(4)} ${(0.04 + 0.01 * Math.sin(time * 1.3)).toFixed(4)}`);
     },
     destroy() {
+      window.clearTimeout(furyTimer);
       root.removeEventListener('click', onClick);
       shake?.kill();
       live.slice().forEach(drop);

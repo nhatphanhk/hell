@@ -19,6 +19,8 @@ export interface HudOptions {
 export interface Hud {
   /** Call on every active-stop change. */
   setActive(to: StopConfig, from: StopConfig | null): void;
+  /** Updates the decorative horror whisper & dread state on the HUD. */
+  setWhisper(text: string, dread: number): void;
   /** Announces `message` through the polite live region now. */
   announce(message: string): void;
   /** The displayed values, for the test API. */
@@ -77,8 +79,11 @@ export function createHud({ stops, scroll, motion, ticker, ready, sound }: HudOp
   const thermo = el('div', 'hud__thermo');
   thermo.setAttribute('aria-hidden', 'true');
   thermo.append(thermoFill);
+  const whisperEl = el('p', 'hud__whisper');
+  whisperEl.dataset.test = 'hud-whisper';
+  whisperEl.setAttribute('aria-hidden', 'true');
   const readout = el('div', 'hud__readout');
-  readout.append(nameLine, depthEl, tempEl, thermo);
+  readout.append(nameLine, depthEl, tempEl, thermo, whisperEl);
 
   const menu = el('button', 'hud__menu', 'Layers');
   menu.type = 'button';
@@ -218,6 +223,11 @@ export function createHud({ stops, scroll, motion, ticker, ready, sound }: HudOp
         window.clearTimeout(announceTimer);
         announceTimer = window.setTimeout(() => announce(announcement(to)), ANNOUNCE_DEBOUNCE_MS);
       }
+    },
+    setWhisper(text, dread) {
+      setText(whisperEl, text);
+      const level = dread > 0.6 ? 'high' : dread > 0.25 ? 'mid' : 'low';
+      if (header.dataset.dread !== level) header.dataset.dread = level;
     },
     announce,
     read: () => ({

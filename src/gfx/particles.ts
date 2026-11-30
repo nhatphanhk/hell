@@ -174,9 +174,51 @@ export function createParticles({ motion, ticker, pointer, initial, seed = 1313 
       }
       ctx.globalAlpha = clamp(alpha, 0, 1);
       ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.strokeStyle = p.color;
+      if (p.spark || p.kind === 'ember') {
+        const speed = Math.hypot(p.vx, p.vy) || 1;
+        const len = p.spark ? Math.min(14, p.size * 4.5) : p.size * 3.2;
+        const dx = (p.vx / speed) * len;
+        const dy = (p.vy / speed) * len;
+        ctx.lineWidth = Math.max(1, p.size * 0.85);
+        ctx.beginPath();
+        ctx.moveTo(p.x - dx, p.y - dy);
+        ctx.lineTo(p.x + dx * 0.4, p.y + dy * 0.4);
+        ctx.stroke();
+      } else if (p.kind === 'ash') {
+        const s = p.size * 1.3;
+        const a = p.phase + p.age * 1.4;
+        const c = Math.cos(a);
+        const sn = Math.sin(a);
+        ctx.beginPath();
+        ctx.moveTo(p.x + c * s, p.y + sn * s);
+        ctx.lineTo(p.x - sn * s * 0.7, p.y + c * s * 0.5);
+        ctx.lineTo(p.x - c * s * 0.9, p.y - sn * s * 0.8);
+        ctx.closePath();
+        ctx.fill();
+      } else if (p.kind === 'snow') {
+        const s = p.size * 1.4;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - s);
+        ctx.lineTo(p.x + s * 0.55, p.y);
+        ctx.lineTo(p.x, p.y + s);
+        ctx.lineTo(p.x - s * 0.55, p.y);
+        ctx.closePath();
+        ctx.fill();
+      } else if (p.kind === 'spore') {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = clamp(alpha * 0.3, 0, 1);
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;

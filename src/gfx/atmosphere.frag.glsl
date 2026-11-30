@@ -14,6 +14,8 @@ uniform float uGrain;
 uniform float uVignette;
 uniform float uPointerGlow;
 uniform vec3 uPulse; // x, y (0-1, origin bottom left), strength
+uniform float uDread;
+uniform float uHeartbeat;
 
 varying vec2 vUv;
 
@@ -86,17 +88,25 @@ void main() {
   col = mix(col, cold * 0.55, uFrost * inward * 0.55);
   col += cold * uFrost * inward * lines * 0.45;
 
+  // Creeping abyssal tendrils reaching from the dark edges as dread climbs.
+  float edgeMask = 1.0 - smoothstep(0.04, 0.42, min(edge.x, edge.y));
+  float tendril = smoothstep(0.45, 0.78, n + edgeMask * 0.42) * edgeMask;
+  col *= 1.0 - tendril * uDread * 0.62;
+  col += uColorAccent * edgeMask * uHeartbeat * 0.14 * (0.5 + 0.5 * n);
+
   // Soft pointer light in the accent color.
   float pd = length((uv - uPointer) * vec2(aspect, 1.0));
   col += uColorAccent * uPointerGlow * 0.22 * exp(-pd * pd * 14.0);
 
-  // Local pulse bloom, radius 15% of the short side.
+  // Local pulse bloom with jagged vein cracks.
   vec2 pv = (uv - uPulse.xy) * uResolution / min(uResolution.x, uResolution.y);
-  col += uColorAccent * uPulse.z * exp(-dot(pv, pv) / (0.15 * 0.15));
+  float vein = 0.65 + 0.7 * vnoise(pv * 16.0 + t * 1.4);
+  col += uColorAccent * uPulse.z * vein * exp(-dot(pv, pv) / (0.16 * 0.16));
 
-  // Vignette.
+  // Vignette tightens slightly with dread and heartbeat.
   vec2 c = uv - 0.5;
-  col *= 1.0 - uVignette * smoothstep(0.25, 0.85, length(c * vec2(aspect * 0.6 + 0.4, 1.0)));
+  float vigStrength = clamp(uVignette + uDread * 0.14 + uHeartbeat * 0.06, 0.0, 1.0);
+  col *= 1.0 - vigStrength * smoothstep(0.24, 0.84, length(c * vec2(aspect * 0.6 + 0.4, 1.0)));
 
   col = pow(max(col, 0.0), vec3(1.0 / 2.2));
   // Film grain, static per pixel so a still frame stays still.

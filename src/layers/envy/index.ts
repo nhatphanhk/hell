@@ -1,5 +1,6 @@
-﻿import { gsap } from 'gsap';
+import { gsap } from 'gsap';
 import { damp } from '../../core/depth.ts';
+import { clamp, lerp } from '../../core/math.ts';
 import { defineLayer, type LayerContext, type LayerInstance } from '../types.ts';
 import './envy.css';
 import { BLINK_MS, covet, leanFor, MIMIC_TAU, mirrorX, nextBlinkDelay, pupilOffset } from './envy.math.ts';
@@ -15,6 +16,7 @@ const LEAN_TAU = 0.12;
 const GLOW_TAU = 0.15;
 const CUE_GAP_MS = 1000;
 const MIMIC_PX = 56;
+const STALK_IDLE_MS = 4200;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
@@ -27,6 +29,16 @@ const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string,
   return node;
 };
 
+function buildMimicSigil(): SVGSVGElement {
+  const node = svg('svg', { class: 'mimic__sigil', viewBox: '0 0 60 60', 'aria-hidden': 'true', focusable: 'false' });
+  node.append(
+    svg('circle', { class: 'mimic__halo', cx: '30', cy: '30', r: '26' }),
+    svg('path', { class: 'mimic__eye', d: 'M12 30 Q30 14 48 30 Q30 46 12 30 Z' }),
+    svg('ellipse', { class: 'mimic__core', cx: '30', cy: '30', rx: '3.5', ry: '9' }),
+  );
+  return node;
+}
+
 function mount(ctx: LayerContext): LayerInstance {
   const copy = ctx.config.copy.showcase;
   const reduced = ctx.motion.reduced;
@@ -34,6 +46,7 @@ function mount(ctx: LayerContext): LayerInstance {
 
   const root = el('div', 'envy');
   root.dataset.layerModule = 'envy';
+  root.dataset.stare = 'false';
   root.classList.toggle('envy--still', reduced);
 
   const eyesEl = el('div', 'eyes');
@@ -45,13 +58,18 @@ function mount(ctx: LayerContext): LayerInstance {
     clip.append(svg('ellipse', { cx: '50', cy: '30', rx: '46', ry: String(EYE_RADIUS) }));
     defs.append(clip);
     const sclera = svg('ellipse', { class: 'eye__sclera', cx: '50', cy: '30', rx: '46', ry: String(EYE_RADIUS) });
+    const veins = svg('path', {
+      class: 'eye__veins',
+      d: 'M7 30 L21 24 L27 29 M12 18 L24 22 M93 30 L79 26 L73 32 M88 42 L76 38 M32 9 L38 16 M68 51 L62 44',
+      'clip-path': `url(#${clipId}-${i})`,
+    });
     const look = svg('g', { class: 'eye__look', 'clip-path': `url(#${clipId}-${i})` });
     const iris = svg('circle', { class: 'eye__iris', cx: '50', cy: '30', r: '17' });
     const pupil = svg('circle', { class: 'eye__pupil', cx: '50', cy: '30', r: '8' });
     pupil.setAttribute('data-test', `pupil-${i}`);
     look.append(iris, pupil);
     const lid = svg('rect', { class: 'eye__lid', x: '0', y: '0', width: '100', height: '0', 'clip-path': `url(#${clipId}-${i})` });
-    node.append(defs, sclera, look, lid);
+    node.append(defs, sclera, veins, look, lid);
     eyesEl.append(node);
     return { node, look, iris, lid, pupil, x: 0, y: 0, nextBlink: 0, lidTween: null as gsap.core.Tween | null };
   });
@@ -65,9 +83,13 @@ function mount(ctx: LayerContext): LayerInstance {
     node.dataset.test = `card-${i}`;
     node.dataset.glow = '1.00';
     node.dataset.lean = '0';
+    const thorns = svg('svg', { class: 'card__thorns', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+    thorns.append(
+      svg('path', { d: 'M0 24 L14 28 L0 34 M0 64 L16 68 L0 74 M100 24 L86 28 L100 34 M100 64 L84 68 L100 74' }),
+    );
     const h = el('h3', 'card__title');
     h.textContent = labels[i] ?? `Card ${i + 1}`;
-    node.append(h);
+    node.append(thorns, h);
     cardsEl.append(node);
     return { node, glow: 1, lean: 0 };
   });
@@ -78,6 +100,8 @@ function mount(ctx: LayerContext): LayerInstance {
   const mimic = el('div', 'mimic');
   mimic.setAttribute('aria-hidden', 'true');
   mimic.dataset.test = 'mimic';
+  mimic.dataset.stalking = 'false';
+  mimic.append(buildMimicSigil());
   const mim = { x: 0, y: 0, ready: false };
 
   let active = false;
@@ -87,6 +111,7 @@ function mount(ctx: LayerContext): LayerInstance {
   let lastCue = -Infinity;
   let tapSeen = 0;
   let tapPoint: { x: number; y: number } | null = null;
+  let stalkSpiked = false;
 
   const cardAt = (t: EventTarget | null): number => cards.findIndex((c) => c.node === t || (t instanceof Node && c.node.contains(t)));
   const onEnter = (e: PointerEvent): void => {
@@ -127,6 +152,8 @@ function mount(ctx: LayerContext): LayerInstance {
     leave() {
       active = false;
       hovered = null;
+      stalkSpiked = false;
+      root.dataset.stare = 'false';
     },
     update(dt, time) {
       if (!root.offsetWidth) return;
@@ -168,6 +195,10 @@ function mount(ctx: LayerContext): LayerInstance {
       } else if (touch) target = tapPoint;
       else if (ctx.pointer.x >= 0) target = { x: ctx.pointer.x, y: ctx.pointer.y };
 
+      const idleMs = ctx.pointer.idleMs();
+      const stalking = !reduced && !touch && active && ctx.pointer.x >= 0 && idleMs > STALK_IDLE_MS;
+      if (root.dataset.stare !== String(stalking)) root.dataset.stare = String(stalking);
+
       eyes.forEach((eye, i) => {
         const b = eye.node.getBoundingClientRect();
         const scale = b.width / EYE_W || 1;
@@ -182,7 +213,11 @@ function mount(ctx: LayerContext): LayerInstance {
           eye.iris.setAttribute('cy', (30 + eye.y).toFixed(2));
           eye.pupil.setAttribute('cx', (50 + eye.x).toFixed(2));
           eye.pupil.setAttribute('cy', (30 + eye.y).toFixed(2));
-        } else eye.look.style.transform = `translate(${eye.x.toFixed(2)}px, ${eye.y.toFixed(2)}px)`;
+        } else {
+          // Subtle manic tremor when staring closely.
+          const jitter = stalking ? Math.sin(time * 26 + i * 2.1) * 0.65 : 0;
+          eye.look.style.transform = `translate(${(eye.x + jitter).toFixed(2)}px, ${(eye.y - jitter).toFixed(2)}px)`;
+        }
 
         if (!reduced && active) {
           if (eye.nextBlink === 0) eye.nextBlink = time + nextBlinkDelay(ctx.rng);
@@ -202,14 +237,27 @@ function mount(ctx: LayerContext): LayerInstance {
         } else mimic.remove();
       }
       if (showMimic) {
-        const gx = mirrorX(ctx.pointer.x - rect.left, rect.width / 2);
-        const gy = ctx.pointer.y - rect.top;
+        const realX = ctx.pointer.x - rect.left;
+        const realY = ctx.pointer.y - rect.top;
+        const mirroredX = mirrorX(realX, rect.width / 2);
+        // After prolonged idle (well past the 3 s mirrored settle test), the mimic creeps toward the real cursor.
+        const creep = stalking ? clamp((idleMs - STALK_IDLE_MS) / 6000, 0, 0.72) : 0;
+        const gx = lerp(mirroredX, realX, creep);
+        const gy = realY;
+        mimic.dataset.stalking = String(stalking);
+        if (stalking && !stalkSpiked) {
+          stalkSpiked = true;
+          ctx.audio.cue('whisper');
+          ctx.haunt?.spike(0.38, ctx.haunt?.omen(1) ?? 'DO NOT TURN AROUND');
+        } else if (!stalking) {
+          stalkSpiked = false;
+        }
         if (!mim.ready) {
           mim.x = gx;
           mim.y = gy;
           mim.ready = true;
         }
-        mim.x = damp(mim.x, gx, MIMIC_TAU, dt);
+        mim.x = damp(mim.x, gx, stalking ? 1.4 : MIMIC_TAU, dt);
         mim.y = damp(mim.y, gy, MIMIC_TAU, dt);
         mimic.style.transform = `translate3d(${(mim.x - MIMIC_PX / 2).toFixed(2)}px, ${(mim.y - MIMIC_PX / 2).toFixed(2)}px, 0)`;
       }

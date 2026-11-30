@@ -13,6 +13,7 @@ export interface GateOptions {
   scroll: Scroll;
   motion: Motion;
   root?: ParentNode;
+  onReturn?: () => void;
 }
 
 const ASCEND_SECONDS = 5;
@@ -21,12 +22,13 @@ const FLICKER_STEP = 0.34; // seconds; one change per step is at most 3 a second
 const FLICKER_IN = 1.2;
 
 /** The title screen behavior: flicker-in title, CTA, scroll cue and the way back (design 10.1). */
-export function createGate({ scroll, motion, root = document }: GateOptions): Gate {
+export function createGate({ scroll, motion, root = document, onReturn }: GateOptions): Gate {
   const section = root.querySelector<HTMLElement>('.gate');
   const title = section?.querySelector<HTMLElement>('.gate__title');
   const cta = section?.querySelector<HTMLElement>('.gate__cta');
   const cue = section?.querySelector<HTMLElement>('.gate__cue');
   const returnLine = section?.querySelector<HTMLElement>('.gate__return');
+  const twist = section?.querySelector<HTMLElement>('.gate__twist');
   if (!section || !title || !cta || !cue || !returnLine) throw new Error('The Gate markup is missing.');
 
   const descend = (e: Event): void => {
@@ -76,11 +78,24 @@ export function createGate({ scroll, motion, root = document }: GateOptions): Ga
   }
   setMotion(motion.mode());
 
+  let twistTimer = 0;
   return {
     async ascend() {
       await scroll.scrollToStop('surface', { duration: ASCEND_SECONDS });
       returnLine.hidden = false;
       title.focus({ preventScroll: true });
+      section.dataset.escaped = 'true';
+      onReturn?.();
+      if (twist) {
+        window.clearTimeout(twistTimer);
+        if (motion.mode() === 'reduced') {
+          twist.hidden = false;
+        } else {
+          twistTimer = window.setTimeout(() => {
+            twist.hidden = false;
+          }, 1100);
+        }
+      }
     },
     setMotion,
   };

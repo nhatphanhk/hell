@@ -4,6 +4,8 @@ import { defineLayer, type LayerContext, type LayerInstance } from '../types.ts'
 import './sloth.css';
 import { FADE_IN_S, FORMATION, lamentStep, REST_SCALE, type Spring1, springStep } from './sloth.math.ts';
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
 /** Six different ice outlines, as clip-path polygons. */
 const CLIPS = [
   'polygon(50% 0, 100% 38%, 78% 100%, 18% 90%, 0 30%)',
@@ -20,6 +22,27 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string): HTMLEle
   return node;
 };
 
+const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string>): SVGElementTagNameMap[K] => {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+};
+
+function buildEntombed(): SVGSVGElement {
+  const svg = svgEl('svg', { class: 'sloth__entombed', viewBox: '0 0 240 160', 'aria-hidden': 'true', focusable: 'false' });
+  svg.dataset.test = 'sloth-entombed';
+  svg.append(
+    svgEl('path', {
+      class: 'entombed__body',
+      d: 'M72 160 C74 114 90 96 104 90 C94 74 96 46 120 38 C144 46 146 74 136 90 C150 96 166 114 168 160 Z',
+    }),
+    svgEl('ellipse', { class: 'entombed__eye', cx: '112', cy: '64', rx: '3.5', ry: '2.2' }),
+    svgEl('ellipse', { class: 'entombed__eye', cx: '128', cy: '64', rx: '3.5', ry: '2.2' }),
+    svgEl('path', { class: 'entombed__crack', d: 'M18 28 L66 64 L52 94 M220 32 L176 74 L194 112' }),
+  );
+  return svg;
+}
+
 function mount(ctx: LayerContext): LayerInstance {
   const copy = ctx.config.copy.showcase;
   const reduced = ctx.motion.reduced;
@@ -27,6 +50,7 @@ function mount(ctx: LayerContext): LayerInstance {
   const root = el('div', 'sloth');
   root.dataset.layerModule = 'sloth';
   root.dataset.resting = 'false';
+  root.dataset.creeping = 'false';
 
   const shardsBox = el('div', 'shards');
   shardsBox.setAttribute('aria-hidden', 'true');
@@ -45,6 +69,9 @@ function mount(ctx: LayerContext): LayerInstance {
   lament.setAttribute('aria-hidden', 'true');
   lament.textContent = copy.lament ?? '';
 
+  const frostFrame = el('div', 'sloth__frost-frame');
+  frostFrame.setAttribute('aria-hidden', 'true');
+
   const controls = el('div', 'sloth__controls');
   const rest = el('button', 'sloth__button');
   rest.type = 'button';
@@ -57,7 +84,7 @@ function mount(ctx: LayerContext): LayerInstance {
   ascend.textContent = copy.ascend ?? 'Ascend Back to Surface';
   controls.append(rest, ascend);
 
-  root.append(lament, shardsBox, controls);
+  root.append(buildEntombed(), lament, shardsBox, frostFrame, controls);
   ctx.slot.append(root);
 
   // Slow type: the heading, epigraph and body split into words (full motion only).
@@ -106,7 +133,14 @@ function mount(ctx: LayerContext): LayerInstance {
     resting = next;
     ctx.time.setScale(next ? REST_SCALE : 1);
     label();
-    if (cue) ctx.audio.cue(next ? 'rest' : 'wake');
+    if (cue) {
+      ctx.audio.cue(next ? 'rest' : 'wake');
+      if (!next && !reduced) {
+        const b = root.getBoundingClientRect();
+        ctx.particles.burst({ x: b.left + b.width / 2, y: b.top + b.height / 2, count: 20, speed: 140, colors: ['#dfe3ef', '#8fa8ff'] });
+        ctx.audio.cue('glass');
+      }
+    }
   };
 
   const onRestClick = (): void => setResting(!resting, true);
@@ -131,6 +165,7 @@ function mount(ctx: LayerContext): LayerInstance {
   rest.addEventListener('click', () => void (restY = window.scrollY));
 
   let lamentOpacity = 1;
+  let creepSpiked = false;
 
   return {
     enter() {
@@ -149,6 +184,8 @@ function mount(ctx: LayerContext): LayerInstance {
       fade = null;
       if (!reduced) gsap.set(words(), { opacity: 1 });
       setResting(false, false);
+      root.dataset.creeping = 'false';
+      creepSpiked = false;
     },
     update(dt) {
       if (reduced) return;
@@ -167,7 +204,17 @@ function mount(ctx: LayerContext): LayerInstance {
         place(f, i, s.x.x, s.y.x);
       });
 
-      const next = lamentStep(lamentOpacity, ctx.pointer.idleMs(), dt);
+      const idle = ctx.pointer.idleMs();
+      const creeping = resting || idle > 5500;
+      if (root.dataset.creeping !== String(creeping)) root.dataset.creeping = String(creeping);
+      if (creeping && !creepSpiked) {
+        creepSpiked = true;
+        ctx.haunt?.spike(0.35);
+      } else if (!creeping) {
+        creepSpiked = false;
+      }
+
+      const next = lamentStep(lamentOpacity, idle, dt);
       if (next !== lamentOpacity) {
         lamentOpacity = next;
         lament.style.opacity = next.toFixed(3);

@@ -12,7 +12,10 @@ export type CueName =
   | 'strike'
   | 'rest'
   | 'wake'
-  | 'ascend';
+  | 'ascend'
+  | 'whisper'
+  | 'heartbeat'
+  | 'apparition';
 
 export interface PointerState {
   /** Viewport px, last known. */
@@ -60,6 +63,8 @@ export interface LayerContext {
   particles: { burst(o: BurstOptions): void };
   /** pitch in semitones. */
   audio: { cue(name: CueName, o?: { pitch?: number; gain?: number }): void };
+  /** Escalates the global psychological haunting veil & shader dread (no-op in reduced motion). */
+  haunt?: { spike(amount: number, omen?: string): void; omen(index?: number): string };
   time: { setScale(scale: number): void; readonly scale: number };
   navigation: {
     /** Focuses the heading. */

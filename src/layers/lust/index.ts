@@ -1,14 +1,55 @@
 import { gsap } from 'gsap';
 import { damp } from '../../core/depth.ts';
+import { clamp } from '../../core/math.ts';
 import { defineLayer, type LayerContext, type LayerInstance } from '../types.ts';
 import './lust.css';
 import { BREATH_PERIOD_S, bendFor, FOLLOW, followFactor, IDLE_ORBIT_MS, orbit } from './lust.math.ts';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
   node.className = cls;
   return node;
 };
+
+const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string>): SVGElementTagNameMap[K] => {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+};
+
+function buildHandprint(index: number): SVGSVGElement {
+  const svg = svgEl('svg', { class: 'pane__haunt', viewBox: '0 0 120 140', 'aria-hidden': 'true', focusable: 'false' });
+  svg.dataset.test = `lust-hand-${index}`;
+  // Crimson capillary veins + ghostly handprint pressed inside the glass.
+  for (const d of [
+    'M4 18 Q36 32 54 58 Q70 84 116 108',
+    'M114 14 Q86 44 64 70 Q42 96 14 128',
+  ]) {
+    svg.append(svgEl('path', { class: 'pane__vein', d }));
+  }
+  const palm = svgEl('ellipse', { class: 'pane__hand', cx: '60', cy: '90', rx: '18', ry: '22' });
+  svg.append(palm);
+  for (const [x1, y1, x2, y2] of [
+    [43, 74, 34, 42],
+    [52, 68, 49, 28],
+    [61, 67, 62, 24],
+    [71, 70, 77, 34],
+    [77, 94, 94, 78],
+  ] as const) {
+    svg.append(
+      svgEl('line', {
+        class: 'pane__finger',
+        x1: String(x1),
+        y1: String(y1),
+        x2: String(x2),
+        y2: String(y2),
+      }),
+    );
+  }
+  return svg;
+}
 
 /** Ring size px and per-frame follow factor at 60 fps. */
 const RINGS = [
@@ -46,6 +87,7 @@ function mount(ctx: LayerContext): LayerInstance {
 
   const panesEl = el('div', 'panes');
   const labels = [copy.pane1, copy.pane2, copy.pane3];
+  const whisperText = ctx.haunt?.omen(0) ?? 'COME CLOSER';
   const panes = PANE_SHAPES.map((shape, i) => {
     const text = labels[i] ?? `Pane ${i + 1}`;
     const node = el('div', 'pane');
@@ -55,11 +97,15 @@ function mount(ctx: LayerContext): LayerInstance {
     node.setAttribute('aria-describedby', ctx.hintId);
     node.dataset.test = `pane-${i}`;
     node.dataset.bend = '0';
+    node.dataset.pulse = 'false';
     const label = el('span', 'pane__label');
     label.textContent = text;
-    node.append(label);
+    const whisper = el('span', 'pane__whisper');
+    whisper.setAttribute('aria-hidden', 'true');
+    whisper.textContent = whisperText;
+    node.append(buildHandprint(i), label, whisper);
     panesEl.append(node);
-    return { node, shape, x: 0, y: 0, skew: 0 };
+    return { node, shape, x: 0, y: 0, skew: 0, press: 0, dwell: 0 };
   });
 
   root.append(aura, panesEl);
@@ -76,10 +122,13 @@ function mount(ctx: LayerContext): LayerInstance {
   let tapSeen = 0;
   let focusAt = -Infinity;
   let lastCue = -Infinity;
+  let lastBeat = -Infinity;
+  let focusedPane: (typeof panes)[number] | null = null;
 
   const onFocusIn = (e: FocusEvent): void => {
     const hit = panes.find((q) => q.node === e.target);
     if (!hit) return;
+    focusedPane = hit;
     focusAt = performance.now();
     const r = root.getBoundingClientRect();
     const p = hit.node.getBoundingClientRect();
@@ -90,7 +139,11 @@ function mount(ctx: LayerContext): LayerInstance {
       ctx.audio.cue('glass');
     }
   };
+  const onFocusOut = (): void => {
+    focusedPane = null;
+  };
   root.addEventListener('focusin', onFocusIn);
+  root.addEventListener('focusout', onFocusOut);
 
   // Morph: each pane yoyos between two shapes on its own length and phase.
   const tweens: gsap.core.Tween[] = [];
@@ -168,20 +221,42 @@ function mount(ctx: LayerContext): LayerInstance {
       const hover = !touch && active && ctx.pointer.x >= 0;
       for (const p of panes) {
         let goal = { x: 0, y: 0, skew: 0 };
+        let pressGoal = p === focusedPane ? 0.85 : 0;
         if (hover) {
           const b = p.node.getBoundingClientRect();
+          const dx = ctx.pointer.x - (b.left + b.width / 2 - p.x);
+          const dy = ctx.pointer.y - (b.top + b.height / 2 - p.y);
           // Rest center = current center minus the bend already applied.
-          goal = bendFor(ctx.pointer.x - (b.left + b.width / 2 - p.x), ctx.pointer.y - (b.top + b.height / 2 - p.y));
+          goal = bendFor(dx, dy);
+          pressGoal = Math.max(pressGoal, clamp(1 - Math.hypot(dx, dy) / 220, 0, 1));
         }
         p.x = damp(p.x, goal.x, BEND_TAU, dt);
         p.y = damp(p.y, goal.y, BEND_TAU, dt);
         p.skew = damp(p.skew, goal.skew, BEND_TAU, dt);
+        p.press = damp(p.press, pressGoal, 0.2, dt);
         p.node.style.transform = `translate3d(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px, 0) skewX(${p.skew.toFixed(2)}deg)`;
+        p.node.style.setProperty('--press', p.press.toFixed(3));
         p.node.dataset.bend = Math.hypot(p.x, p.y).toFixed(1);
+
+        if (active && pressGoal > 0.55) {
+          p.dwell += dt;
+          if (p.dwell > 1.4 && p.node.dataset.pulse !== 'true') {
+            p.node.dataset.pulse = 'true';
+            if (now - lastBeat > 4000) {
+              lastBeat = now;
+              ctx.audio.cue('heartbeat');
+              ctx.haunt?.spike(0.32);
+            }
+          }
+        } else {
+          p.dwell = 0;
+          if (p.node.dataset.pulse !== 'false') p.node.dataset.pulse = 'false';
+        }
       }
     },
     destroy() {
       root.removeEventListener('focusin', onFocusIn);
+      root.removeEventListener('focusout', onFocusOut);
       tweens.length = 0;
       root.remove();
     },

@@ -4,7 +4,7 @@ import './gluttony.css';
 import { GROW_S, GROW_SHARES, GULP_S, GULP_SHARE, gulpTarget, RELAX_S, rowShares, TILES } from './gluttony.math.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const CRUMBS = ['#ff9f1c', '#a8431c', '#fbeadb'];
+const CRUMBS = ['#ff9f1c', '#a8431c', '#c92a2a'];
 /** One simple stroked emblem per dish: bread, wine, honey, marrow, ash. */
 const EMBLEMS = [
   'M6 26c0-8 8-14 18-14s18 6 18 14v8H6z M16 20v6 M24 18v8 M32 20v6',
@@ -20,11 +20,38 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string): HTMLEle
   return node;
 };
 
+const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string>): SVGElementTagNameMap[K] => {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+};
+
+function buildJaws(): SVGSVGElement {
+  const svg = svgEl('svg', { class: 'tile__jaws', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+  svg.append(
+    svgEl('path', { class: 'tile__fangs-top', d: 'M0 0 L12 22 L24 0 L38 26 L50 0 L62 24 L76 0 L88 22 L100 0 Z' }),
+    svgEl('path', { class: 'tile__fangs-bot', d: 'M0 100 L14 78 L26 100 L40 74 L52 100 L64 76 L78 100 L90 78 L100 100 Z' }),
+  );
+  return svg;
+}
+
+function buildBiteMark(): SVGSVGElement {
+  const svg = svgEl('svg', { class: 'tile__bitemark', viewBox: '0 0 80 80', 'aria-hidden': 'true', focusable: 'false' });
+  svg.append(
+    svgEl('path', {
+      class: 'tile__bite-arc',
+      d: 'M14 26 Q40 6 66 26 M14 54 Q40 74 66 54 M22 22 L24 30 M34 16 L35 25 M46 16 L45 25 M58 22 L56 30 M22 58 L24 50 M34 64 L35 55 M46 64 L45 55 M58 58 L56 50',
+    }),
+  );
+  return svg;
+}
+
 function mount(ctx: LayerContext): LayerInstance {
   const copy = ctx.config.copy.showcase;
   const reduced = ctx.motion.reduced;
   const names = [copy.dish1, copy.dish2, copy.dish3, copy.dish4, copy.dish5];
   const descs = [copy.desc1, copy.desc2, copy.desc3, copy.desc4, copy.desc5];
+  const darkOmen = ctx.haunt?.omen(0) ?? 'STILL WARM INSIDE';
 
   const root = el('div', 'gluttony');
   root.dataset.layerModule = 'gluttony';
@@ -51,7 +78,10 @@ function mount(ctx: LayerContext): LayerInstance {
     label.textContent = names[i] ?? `Dish ${i + 1}`;
     const desc = el('span', 'tile__desc');
     desc.textContent = descs[i] ?? '';
-    tile.append(emblem, label, desc);
+    const omen = el('span', 'tile__omen');
+    omen.setAttribute('aria-hidden', 'true');
+    omen.textContent = darkOmen;
+    tile.append(buildJaws(), buildBiteMark(), emblem, label, desc, omen);
     feast.append(tile);
     return { tile, label };
   });
@@ -72,6 +102,7 @@ function mount(ctx: LayerContext): LayerInstance {
   let feeding = -1;
   let hover = -1;
   let focus = -1;
+  let biteTimer = 0;
   let tweens: gsap.core.Tween[] = [];
   const touchMode = (): boolean => ctx.device.coarse || ctx.device.narrow;
 
@@ -90,6 +121,12 @@ function mount(ctx: LayerContext): LayerInstance {
   const gulp = (i: number): void => {
     const j = gulpTarget(i, TILES);
     setGulped(j);
+    const feeder = tiles[i]?.tile;
+    if (feeder) {
+      feeder.dataset.biting = 'true';
+      window.clearTimeout(biteTimer);
+      biteTimer = window.setTimeout(() => delete feeder.dataset.biting, 500);
+    }
     const to = { share: GULP_SHARE, fade: 0 };
     tweens.push(
       gsap.to(
@@ -111,11 +148,13 @@ function mount(ctx: LayerContext): LayerInstance {
           },
         },
       ),
-      gsap.fromTo(tiles[i]?.tile ?? feast, { scale: 1 }, { scale: 1.03, duration: 0.15, yoyo: true, repeat: 1, clearProps: 'transform' }),
+      gsap.fromTo(feeder ?? feast, { scale: 1 }, { scale: 1.03, duration: 0.15, yoyo: true, repeat: 1, clearProps: 'transform' }),
     );
-    const r = (tiles[i]?.tile ?? feast).getBoundingClientRect();
-    ctx.particles.burst({ x: r.left + r.width / 2, y: r.top + r.height / 2, count: 14, speed: 160, colors: CRUMBS });
+    const r = (feeder ?? feast).getBoundingClientRect();
+    ctx.particles.burst({ x: r.left + r.width / 2, y: r.top + r.height / 2, count: 18, speed: 180, colors: CRUMBS });
+    ctx.atmosphere.pulse(0.11, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
     ctx.audio.cue('gulp');
+    ctx.haunt?.spike(0.42);
     ctx.announce(`${names[i] ?? 'The dish'} swallows ${names[j] ?? 'its neighbor'}.`);
   };
 
@@ -233,6 +272,7 @@ function mount(ctx: LayerContext): LayerInstance {
     },
     update() {},
     destroy() {
+      window.clearTimeout(biteTimer);
       stopTweens();
       cleanups.forEach((fn) => fn());
       root.remove();
@@ -241,6 +281,3 @@ function mount(ctx: LayerContext): LayerInstance {
 }
 
 export default defineLayer({ id: 'gluttony', mount });
-
-
-

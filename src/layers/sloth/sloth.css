@@ -14,6 +14,55 @@
   border-radius: 0.5rem;
 }
 
+.sloth__entombed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+  pointer-events: none;
+  opacity: 0.35;
+  transition: opacity 1.2s ease;
+}
+
+.entombed__body {
+  fill: #070917;
+  stroke: rgb(143 168 255 / 0.25);
+  stroke-width: 1.5;
+}
+
+.entombed__eye {
+  fill: #8fa8ff;
+  opacity: 0.15;
+  transition: opacity 1.2s ease;
+}
+
+.entombed__crack {
+  fill: none;
+  stroke: rgb(223 227 239 / 0.35);
+  stroke-width: 1.2;
+}
+
+[data-motion='full'] .sloth[data-creeping='true'] .sloth__entombed {
+  opacity: 0.72;
+}
+
+[data-motion='full'] .sloth[data-creeping='true'] .entombed__eye {
+  opacity: 0.95;
+}
+
+.sloth__frost-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0 rgb(143 168 255 / 0);
+  transition: box-shadow 2s ease;
+}
+
+[data-motion='full'] .sloth[data-creeping='true'] .sloth__frost-frame {
+  box-shadow: inset 0 0 56px 14px rgb(100 130 220 / 0.32), inset 0 0 18px 4px rgb(223 227 239 / 0.18);
+}
+
 .shards {
   position: absolute;
   inset: 0;
@@ -82,4 +131,9 @@
 
 [data-motion='reduced'] .shard {
   will-change: auto;
+}
+
+[data-motion='reduced'] .sloth__entombed,
+[data-motion='reduced'] .sloth__frost-frame {
+  display: none;
 }
