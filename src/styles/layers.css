@@ -193,6 +193,12 @@ body {
   outline-offset: 3px;
 }
 
+/* Headings take focus only from code (after a jump or the climb back), so they show no ring. */
+.gate__title[tabindex='-1']:focus,
+.layer__title[tabindex='-1']:focus {
+  outline: none;
+}
+
 .site-footer {
   padding: 3rem 1.5rem;
   background: #050404;

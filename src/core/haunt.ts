@@ -37,52 +37,40 @@ const DREAD_TAU = 1.6;
 const SPIKE_TAU = 2.4;
 const CUE_COOLDOWN_MS = 9000;
 const BASE_TITLE = 'Inferno: The Seven Sins';
+const CORNERS = ['top-right', 'bottom-left', 'top-left', 'bottom-right'] as const;
+/** The follower appears from this dread upward and is fully there at FOLLOW_FULL. */
+const FOLLOW_FROM = 0.35;
+const FOLLOW_FULL = 0.8;
+const FOLLOW_TAU = 0.55;
 
+/** Two eye-shine glints in the dark: no sclera, just what a flashlight would catch. Lids close by scaleY. */
 function makeEyesSvg(): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'haunt-veil__eyes-svg');
   svg.setAttribute('viewBox', '0 0 180 48');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
-  for (const cx of [48, 132]) {
-    const outer = document.createElementNS(SVG_NS, 'path');
-    outer.setAttribute('class', 'haunt-eye__sclera');
-    outer.setAttribute('d', `M${cx - 28} 24 Q${cx} 4 ${cx + 28} 24 Q${cx} 44 ${cx - 28} 24 Z`);
-    const iris = document.createElementNS(SVG_NS, 'circle');
-    iris.setAttribute('class', 'haunt-eye__iris');
-    iris.setAttribute('cx', String(cx));
-    iris.setAttribute('cy', '24');
-    iris.setAttribute('r', '9');
-    const slit = document.createElementNS(SVG_NS, 'ellipse');
-    slit.setAttribute('class', 'haunt-eye__pupil');
-    slit.setAttribute('cx', String(cx));
-    slit.setAttribute('cy', '24');
-    slit.setAttribute('rx', '2.5');
-    slit.setAttribute('ry', '8');
-    svg.append(outer, iris, slit);
-  }
-  return svg;
-}
-
-function makeTendrilsSvg(): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'haunt-veil__tendrils');
-  svg.setAttribute('viewBox', '0 0 1000 1000');
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-  const paths = [
-    'M0 0 Q110 70 85 180 Q150 110 230 95 Q120 55 170 0 Z',
-    'M1000 0 Q880 85 915 210 Q840 120 755 90 Q870 50 820 0 Z',
-    'M0 1000 Q130 905 95 790 Q175 880 260 915 Q135 955 185 1000 Z',
-    'M1000 1000 Q865 915 905 785 Q825 885 735 915 Q865 955 810 1000 Z',
-    'M480 0 Q500 58 518 0 Z',
-    'M470 1000 Q502 932 532 1000 Z',
-  ];
-  for (const d of paths) {
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
-    svg.append(p);
+  for (const [cx, tilt] of [[52, -6], [128, 5]] as const) {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'haunt-eye');
+    g.setAttribute('transform', `rotate(${tilt} ${cx} 24)`);
+    const halo = document.createElementNS(SVG_NS, 'ellipse');
+    halo.setAttribute('class', 'haunt-eye__halo');
+    halo.setAttribute('cx', String(cx));
+    halo.setAttribute('cy', '24');
+    halo.setAttribute('rx', '22');
+    halo.setAttribute('ry', '9');
+    const shine = document.createElementNS(SVG_NS, 'path');
+    shine.setAttribute('class', 'haunt-eye__shine');
+    shine.setAttribute('d', `M${cx - 13} 24 Q${cx} 17 ${cx + 13} 24 Q${cx} 29 ${cx - 13} 24 Z`);
+    const pupil = document.createElementNS(SVG_NS, 'ellipse');
+    pupil.setAttribute('class', 'haunt-eye__pupil');
+    pupil.setAttribute('cx', String(cx + 1));
+    pupil.setAttribute('cy', '23.5');
+    pupil.setAttribute('rx', '1.6');
+    pupil.setAttribute('ry', '4.6');
+    g.append(halo, shine, pupil);
+    svg.append(g);
   }
   return svg;
 }
@@ -129,7 +117,15 @@ export function createHaunt({
   omenEl.className = 'haunt-veil__omen';
   omenEl.dataset.test = 'haunt-omen';
 
-  veil.append(makeTendrilsSvg(), eyeWrap, omenEl);
+  const shade = doc.createElement('div');
+  shade.className = 'haunt-veil__shade';
+
+  // Something that follows the cursor a little too late (fine pointers only, never replaces the cursor).
+  const follower = doc.createElement('div');
+  follower.className = 'haunt-veil__follower';
+  const follow = { x: -1, y: -1, shown: '' };
+
+  veil.append(shade, follower, eyeWrap, omenEl);
   doc.body.append(veil);
 
   const restoreTitle = (): void => {
@@ -159,6 +155,7 @@ export function createHaunt({
 
   let prevActivityAt = lastActivityAt();
   let lastSentDread = -1;
+  let lastVeilDread = '';
   let lastHudWhisper = '';
 
   const emitWhisper = (id: StopId, force?: string): void => {
@@ -204,7 +201,27 @@ export function createHaunt({
     const beat2 = Math.exp(-(((phase - 0.28) * 16) ** 2)) * 0.7;
     const heartbeat = clamp((beat1 + beat2) * dread, 0, 1);
 
-    veil.style.setProperty('--haunt-dread', dread.toFixed(3));
+    const veilDread = dread.toFixed(2);
+    if (veilDread !== lastVeilDread) {
+      lastVeilDread = veilDread;
+      veil.style.setProperty('--haunt-dread', veilDread);
+    }
+    const s = pointer.state;
+    if (s.x >= 0) {
+      if (follow.x < 0) {
+        follow.x = s.x;
+        follow.y = s.y;
+      }
+      follow.x = damp(follow.x, s.x, FOLLOW_TAU, dt);
+      follow.y = damp(follow.y, s.y, FOLLOW_TAU, dt);
+      const shown = clamp((dread - FOLLOW_FROM) / (FOLLOW_FULL - FOLLOW_FROM), 0, 1).toFixed(2);
+      if (shown !== follow.shown) {
+        follow.shown = shown;
+        follower.style.opacity = shown;
+      }
+      if (shown !== '0.00') follower.style.transform = `translate3d(${follow.x.toFixed(1)}px, ${follow.y.toFixed(1)}px, 0)`;
+    }
+
     if (Math.abs(dread - lastSentDread) > 0.005 || heartbeat > 0.02) {
       lastSentDread = dread;
       onAtmosphereDread?.(dread, heartbeat);
@@ -214,7 +231,7 @@ export function createHaunt({
     if (idleMs > IDLE_APPEAR_MS && !idleApparition && now >= spikeOmenUntil) {
       idleApparition = true;
       omenIdx += 1;
-      const corner = omenIdx % 2 === 0 ? 'top-right' : 'bottom-left';
+      const corner = CORNERS[omenIdx % CORNERS.length] ?? 'top-right';
       veil.dataset.corner = corner;
       veil.dataset.state = 'watching';
       omenEl.textContent = pick(IDLE_TAUNTS[activeStop.id], '');

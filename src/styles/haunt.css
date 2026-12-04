@@ -9,17 +9,33 @@
   isolation: isolate;
 }
 
-.haunt-veil__tendrils {
+/* The dark closing in: always near-black, never tinted by the palette (a light palette read as grey fog). */
+.haunt-veil__shade {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: calc(var(--haunt-dread, 0) * 0.62);
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 50%, transparent 38%, rgb(2 1 2 / 0.55) 72%, rgb(0 0 0 / 0.92) 100%),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.5), transparent 18%, transparent 82%, rgb(0 0 0 / 0.55));
+  opacity: calc(var(--haunt-dread, 0) * 0.85);
   transition: opacity 0.8s ease-out;
 }
 
-.haunt-veil__tendrils path {
-  fill: color-mix(in oklab, var(--c-bg-deep, #050404) 88%, #220004);
+/* A soft dark presence that trails the cursor. The real cursor always stays visible. */
+.haunt-veil__follower {
+  position: absolute;
+  left: -7rem;
+  top: -7rem;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.25) 40%, transparent 70%);
+  opacity: 0;
+}
+
+@media (pointer: coarse) {
+  .haunt-veil__follower {
+    display: none;
+  }
 }
 
 .haunt-veil__eyes {
@@ -40,6 +56,16 @@
   left: 2.5rem;
 }
 
+.haunt-veil[data-corner='top-left'] .haunt-veil__eyes {
+  top: 11rem;
+  left: 3rem;
+}
+
+.haunt-veil[data-corner='bottom-right'] .haunt-veil__eyes {
+  bottom: 4rem;
+  right: 11rem;
+}
+
 .haunt-veil[data-corner='center'] .haunt-veil__eyes {
   top: 14svh;
   left: 50%;
@@ -47,12 +73,12 @@
 }
 
 .haunt-veil[data-state='watching'] .haunt-veil__eyes {
-  opacity: 0.65;
+  opacity: 0.9;
   transform: scale(1);
 }
 
 .haunt-veil[data-state='spike'] .haunt-veil__eyes {
-  opacity: 0.78;
+  opacity: 1;
   transition-duration: 0.18s;
 }
 
@@ -60,14 +86,31 @@
   transition-duration: 0.08s;
 }
 
-.haunt-eye__sclera {
-  fill: color-mix(in oklab, var(--c-ink, #efe6dc) 75%, #000);
-  stroke: color-mix(in oklab, var(--c-accent, #e25822) 65%, #000);
-  stroke-width: 1.5;
+.haunt-eye {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
-.haunt-eye__iris {
-  fill: var(--c-accent, #e25822);
+[data-motion='full'] .haunt-veil[data-state='watching'] .haunt-eye {
+  animation: haunt-blink 5.3s steps(1, end) infinite;
+}
+
+[data-motion='full'] .haunt-veil[data-state='watching'] .haunt-eye + .haunt-eye {
+  animation-duration: 6.1s; /* the eyes do not blink together */
+}
+
+/* One quick close and open every few seconds: two changes, far under the 3 per second limit. */
+@keyframes haunt-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  95%, 97% { transform: scaleY(0.08); }
+}
+
+.haunt-eye__halo {
+  fill: color-mix(in oklab, var(--c-accent, #e25822) 22%, transparent);
+}
+
+.haunt-eye__shine {
+  fill: color-mix(in oklab, var(--c-accent-alt, #ffcf7a) 55%, #fff6e0);
 }
 
 .haunt-eye__pupil {
@@ -98,6 +141,17 @@
 .haunt-veil[data-corner='bottom-left'] .haunt-veil__omen {
   bottom: 9.2rem;
   left: 2.5rem;
+}
+
+.haunt-veil[data-corner='top-left'] .haunt-veil__omen {
+  top: 14.5rem;
+  left: 3rem;
+}
+
+.haunt-veil[data-corner='bottom-right'] .haunt-veil__omen {
+  bottom: 7.5rem;
+  right: 11rem;
+  text-align: right;
 }
 
 .haunt-veil[data-corner='center'] .haunt-veil__omen {

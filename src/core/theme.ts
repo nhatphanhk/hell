@@ -47,7 +47,7 @@ export const COLOR_TOKENS = [
 ] as const;
 
 /** The 1.2 s glide between stops (criterion 5.2). */
-export const THEME_TRANSITION = COLOR_TOKENS.map((t) => `${t} 1.2s ease-in-out`).join(', ');
+export const THEME_TRANSITION = COLOR_TOKENS.map((t) => `${t} 1.2s ease`).join(', ');
 
 export interface Theme {
   apply(stop: StopConfig): void;

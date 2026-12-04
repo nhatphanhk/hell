@@ -75,15 +75,13 @@
 }
 
 .pane__hand {
-  fill: rgb(140 12 42 / 0.48);
-  filter: blur(2px);
+  fill: rgb(140 12 42 / 0.36);
 }
 
 .pane__finger {
-  stroke: rgb(165 18 52 / 0.52);
+  stroke: rgb(165 18 52 / 0.42);
   stroke-width: 6.5;
   stroke-linecap: round;
-  filter: blur(1.5px);
 }
 
 .pane__label {

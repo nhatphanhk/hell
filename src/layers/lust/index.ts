@@ -105,14 +105,15 @@ function mount(ctx: LayerContext): LayerInstance {
     whisper.textContent = whisperText;
     node.append(buildHandprint(i), label, whisper);
     panesEl.append(node);
-    return { node, shape, x: 0, y: 0, skew: 0, press: 0, dwell: 0 };
+    return { node, shape, x: 0, y: 0, skew: 0, press: 0, dwell: 0, shownPress: '', shownBend: '' };
   });
 
   root.append(aura, panesEl);
   ctx.slot.append(root);
 
+  const supportsBlur = CSS.supports('backdrop-filter', 'blur(1px)');
   const flatCheck = (): void => {
-    root.classList.toggle('lust--flat', !CSS.supports('backdrop-filter', 'blur(1px)') || ctx.device.lowPower);
+    root.classList.toggle('lust--flat', !supportsBlur || ctx.device.lowPower);
   };
   flatCheck();
 
@@ -235,8 +236,16 @@ function mount(ctx: LayerContext): LayerInstance {
         p.skew = damp(p.skew, goal.skew, BEND_TAU, dt);
         p.press = damp(p.press, pressGoal, 0.2, dt);
         p.node.style.transform = `translate3d(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px, 0) skewX(${p.skew.toFixed(2)}deg)`;
-        p.node.style.setProperty('--press', p.press.toFixed(3));
-        p.node.dataset.bend = Math.hypot(p.x, p.y).toFixed(1);
+        const pressStr = p.press.toFixed(2);
+        if (pressStr !== p.shownPress) {
+          p.shownPress = pressStr;
+          p.node.style.setProperty('--press', pressStr);
+        }
+        const bendStr = Math.hypot(p.x, p.y).toFixed(1);
+        if (bendStr !== p.shownBend) {
+          p.shownBend = bendStr;
+          p.node.dataset.bend = bendStr;
+        }
 
         if (active && pressGoal > 0.55) {
           p.dwell += dt;

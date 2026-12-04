@@ -15,7 +15,7 @@ export interface ParticlesOptions {
 }
 
 export interface Particles {
-  /** Call on every active-stop change. Live particles finish their lives; new ones use the new kind. */
+  /** Call on every active-stop change. Live particles of another stop fade out quickly; new ones use the new kind. */
   setKind(params: ParticleParams): void;
   setMotion(mode: MotionMode): void;
   /** Radial sparks from `x`, `y` (client pixels). Takes only free slots; returns how many it spawned. */
@@ -38,6 +38,8 @@ const GRAVITY = 160; // px/s^2 on sparks
 const BURST_SPEED: [number, number] = [90, 260];
 const BURST_LIFE: [number, number] = [0.5, 1];
 const FALLBACK_COLOR = '#ffcf7a';
+/** How long a previous stop's particles take to fade out after the active stop changes. */
+const RETIRE_SECONDS = 0.8;
 
 interface Particle {
   alive: boolean;
@@ -52,6 +54,8 @@ interface Particle {
   size: number;
   phase: number;
   color: string;
+  /** Seconds left before a retired particle vanishes; Infinity while it belongs to the active stop. */
+  retire: number;
 }
 
 /** The ember, dust and spark layer above the air and below the content (design 12.2). */
@@ -70,7 +74,7 @@ export function createParticles({ motion, ticker, pointer, initial, seed = 1313 
   const mobile = (): boolean => matchMedia('(pointer: coarse)').matches || window.innerWidth < 600;
   const cap = capFor({ mobile: mobile(), lowPower: pointer.state.lowPower });
   const pool: Particle[] = Array.from({ length: cap }, () => ({
-    alive: false, spark: false, kind: 'ember', x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 1, size: 1, phase: 0, color: '',
+    alive: false, spark: false, kind: 'ember', x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 1, size: 1, phase: 0, color: '', retire: Infinity,
   }));
 
   let params = initial;
@@ -107,6 +111,7 @@ export function createParticles({ motion, ticker, pointer, initial, seed = 1313 
     if (!p) return;
     const { direction, speed, size, colors } = params;
     p.spark = false;
+    p.retire = Infinity;
     p.kind = params.kind;
     p.life = lifeFor() * between(0.6, 1);
     p.age = p.life * at;
@@ -138,7 +143,8 @@ export function createParticles({ motion, ticker, pointer, initial, seed = 1313 
     for (const p of pool) {
       if (!p.alive) continue;
       p.age += dt;
-      if (p.age >= p.life) {
+      if (p.retire !== Infinity) p.retire -= dt;
+      if (p.age >= p.life || p.retire <= 0) {
         p.alive = false;
         live--;
         continue;
@@ -166,6 +172,7 @@ export function createParticles({ motion, ticker, pointer, initial, seed = 1313 
       const t = p.age / p.life;
       let alpha = Math.sin(Math.PI * t); // fades in and out over its life
       if (p.spark) alpha = 1 - t;
+      if (p.retire !== Infinity) alpha *= clamp(p.retire / RETIRE_SECONDS, 0, 1);
       else if (k.flicker) alpha *= 1 - k.flicker * (0.5 + 0.5 * Math.sin(time * 9 + p.phase));
       const wantAdditive = p.spark || k.additive;
       if (wantAdditive !== additive) {
@@ -246,6 +253,12 @@ export function createParticles({ motion, ticker, pointer, initial, seed = 1313 
   return {
     setKind(next) {
       params = next;
+      // The previous stop's particles fade out within RETIRE_SECONDS, so no stray colors cross into the next layer.
+      for (const p of pool) {
+        if (p.alive && !p.spark && p.retire === Infinity && (p.kind !== next.kind || !(next.colors as readonly string[]).includes(p.color))) {
+          p.retire = RETIRE_SECONDS;
+        }
+      }
       if (motion.mode() === 'reduced') drawStill();
     },
     setMotion(mode) {
@@ -264,6 +277,7 @@ export function createParticles({ motion, ticker, pointer, initial, seed = 1313 
         const angle = between(0, Math.PI * 2);
         const speed = between(BURST_SPEED[0], BURST_SPEED[1]);
         p.spark = true;
+        p.retire = Infinity;
         p.kind = 'ember';
         p.x = x;
         p.y = y;
